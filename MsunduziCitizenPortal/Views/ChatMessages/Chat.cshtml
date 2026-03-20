@@ -1,0 +1,177 @@
+﻿@model MsunduziCitizenPortal.ViewModel.AIassistanceViewModel
+@{
+    ViewData["Title"] = "Msunduzi AI Assistant";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Msunduzi AI Assistant</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f7f7f7;
+            padding: 0;
+            margin: 0;
+        }
+
+        .wrapper {
+            width: 60%;
+            margin: 40px auto;
+        }
+
+        .header {
+            background: #0c5f2e;
+            padding: 20px;
+            color: white;
+            font-size: 22px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .sub {
+            font-size: 14px;
+            color: #d5e8d5;
+        }
+
+        .chat-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0px 0px 5px #ccc;
+            min-height: 400px;
+        }
+
+        .quick-actions button {
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 30px;
+            padding: 8px 15px;
+            margin: 5px 8px 15px 0;
+            cursor: pointer;
+        }
+
+        .message {
+            padding: 10px;
+            max-width: 70%;
+            margin: 10px 0;
+            border-radius: 10px;
+            line-height: 1.4;
+        }
+
+        .user {
+            background: #d8f8d8;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .bot {
+            background: #eeeeee;
+            margin-right: auto;
+        }
+
+        .input-area {
+            display: flex;
+            margin-top: 15px;
+        }
+
+        #inputBox {
+            width: 85%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        #sendBtn {
+            width: 15%;
+            margin-left: 10px;
+            background: #0c5f2e;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            padding: 10px;
+            background: #ffe6e6;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">
+            Msunduzi AI Assistant
+            <div class="sub">Your virtual helper for municipal services</div>
+        </div>
+
+        <div class="chat-box">
+            <!-- QUICK ACTION BUTTONS -->
+            <div class="quick-actions">
+                <button onclick="selectService('Report a water leak')">Report a water leak</button>
+                <button onclick="selectService('Report a pothole')">Report pothole</button>
+                <button onclick="selectService('Report electricity fault')">Electricity fault</button>
+                <button onclick="selectService('Building plan application')">Building plan</button>
+            </div>
+
+            <!-- CHAT AREA -->
+            <div id="chatArea">
+                @if (Model?.ChatHistory != null && Model.ChatHistory.Any())
+                {
+                    foreach (var msg in Model.ChatHistory)
+                    {
+                        <div class="message @msg.Type">@msg.Text</div>
+                    }
+                }
+                else if (!string.IsNullOrEmpty(Model?.Question))
+                {
+                    <div class="message user">@Model.Question</div>
+                    <div class="message bot">@Model.Answer</div>
+                }
+            </div>
+
+            <!-- ERROR MESSAGE -->
+            @if (ViewBag.Error != null)
+            {
+                <div class="error">@ViewBag.Error</div>
+            }
+
+            <!-- FORM -->
+            <form method="post" action="/ChatMessages/Chat">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="selectedService" name="selectedService" />
+
+                <div class="input-area">
+                    <input type="text" id="inputBox" name="message" placeholder="Type your message here…" />
+                    <button type="submit" id="sendBtn">Send</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function selectService(text) {
+            document.getElementById('selectedService').value = text;
+            document.getElementById('inputBox').value = text;
+        }
+
+        // Auto-submit when user presses Enter
+        document.getElementById('inputBox').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.querySelector('form').submit();
+            }
+        });
+
+        // Scroll to bottom of chat
+        window.onload = function() {
+            var chatArea = document.getElementById('chatArea');
+            if (chatArea) {
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+        };
+    </script>
+</body>
+</html>

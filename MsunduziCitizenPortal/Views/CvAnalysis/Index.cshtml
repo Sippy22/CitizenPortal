@@ -1,0 +1,627 @@
+﻿@using MsunduziCitizenPortal.ViewModel
+@model CvAnalysisViewModel
+
+@{
+    ViewData["Title"] = "AI CV Analyzer";
+}
+
+<head>
+    <style>
+        :root {
+            --msunduzi-dark-green: #026834;
+            --msunduzi-white: #FEFEFE;
+            --msunduzi-black: #010101;
+            --msunduzi-red: #D91315;
+            --msunduzi-yellow: #F2B90F;
+            --msunduzi-light-grey: #DBD9D8;
+            --msunduzi-light-green: #E8F5EB;
+            --msunduzi-blue: #1E5F8B;
+        }
+
+        /* Hero Banner */
+        .cv-hero-banner {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--msunduzi-dark-green) 0%, #024d28 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid var(--msunduzi-yellow);
+        }
+
+            .cv-hero-banner::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+                background-size: cover;
+            }
+
+            .cv-hero-banner h3 {
+                font-weight: 800;
+                letter-spacing: -0.5px;
+                font-size: 2.5rem;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+                position: relative;
+                z-index: 1;
+            }
+
+            .cv-hero-banner p {
+                opacity: 0.9;
+                font-size: 1.1rem;
+                max-width: 600px;
+                margin: 10px auto 0;
+                position: relative;
+                z-index: 1;
+            }
+
+        /* Main Content */
+        .cv-main-content {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        /* Form Container */
+        .cv-form-container {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 30px rgba(2, 104, 52, 0.1);
+            border: 2px solid #e9ecef;
+        }
+
+        /* Form Elements */
+        .form-label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--msunduzi-light-grey);
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: var(--msunduzi-white);
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--msunduzi-dark-green);
+                box-shadow: 0 0 0 3px rgba(2, 104, 52, 0.15);
+                transform: translateY(-1px);
+            }
+
+            .form-control[type="file"] {
+                padding: 12px;
+                cursor: pointer;
+            }
+
+        .form-text {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-top: 6px;
+            padding-left: 28px;
+        }
+
+        /* Buttons */
+        .btn-success {
+            background: linear-gradient(135deg, var(--msunduzi-dark-green) 0%, #038343 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .btn-success:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 25px rgba(2, 104, 52, 0.3);
+                background: linear-gradient(135deg, #024d28 0%, var(--msunduzi-dark-green) 100%);
+            }
+
+        .btn-primary {
+            background-color: var(--msunduzi-blue);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 28px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-primary:hover {
+                background-color: #154a6e;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(30, 95, 139, 0.2);
+            }
+
+        .btn-outline-secondary {
+            border: 2px solid var(--msunduzi-light-grey);
+            color: #4b5563;
+            border-radius: 8px;
+            padding: 12px 28px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-outline-secondary:hover {
+                border-color: var(--msunduzi-dark-green);
+                background-color: rgba(2, 104, 52, 0.05);
+                color: var(--msunduzi-dark-green);
+                transform: translateY(-2px);
+            }
+
+        /* Alerts */
+        .alert-danger {
+            background-color: rgba(217, 19, 21, 0.1);
+            border: 1px solid var(--msunduzi-red);
+            color: #721c24;
+            border-radius: 10px;
+            border-left: 5px solid var(--msunduzi-red);
+            padding: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .alert-info {
+            background-color: rgba(2, 104, 52, 0.1);
+            border: 1px solid var(--msunduzi-dark-green);
+            color: var(--msunduzi-dark-green);
+            border-radius: 10px;
+            border-left: 5px solid var(--msunduzi-yellow);
+            padding: 1.2rem;
+            margin: 2rem 0;
+        }
+
+        /* File Upload Enhancement */
+        .file-upload-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+            .file-upload-container input[type="file"] {
+                opacity: 0;
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                cursor: pointer;
+                z-index: 2;
+            }
+
+        .file-upload-label {
+            display: block;
+            padding: 40px 20px;
+            background: var(--msunduzi-white);
+            border: 3px dashed var(--msunduzi-light-grey);
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 1;
+        }
+
+            .file-upload-label:hover {
+                border-color: var(--msunduzi-dark-green);
+                background-color: rgba(2, 104, 52, 0.03);
+            }
+
+            .file-upload-label i {
+                font-size: 3rem;
+                color: var(--msunduzi-dark-green);
+                margin-bottom: 15px;
+                display: block;
+            }
+
+        /* Progress Indicator */
+        .ai-processing {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            background: rgba(2, 104, 52, 0.05);
+            border-radius: 10px;
+            margin: 2rem 0;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: var(--msunduzi-dark-green);
+        }
+
+        /* CV ANALYSIS RESULTS STYLING */
+        .cv-analysis-simple {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid #e9ecef;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .analysis-section {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+            .analysis-section:last-child {
+                border-bottom: none;
+                margin-bottom: 0;
+            }
+
+            .analysis-section h4 {
+                color: var(--msunduzi-dark-green);
+                font-weight: 700;
+                margin-bottom: 1.5rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 3px solid var(--msunduzi-yellow);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 1.3rem;
+            }
+
+            .analysis-section h5 {
+                color: var(--msunduzi-blue);
+                font-weight: 600;
+                margin: 1.5rem 0 1rem 0;
+                font-size: 1.1rem;
+            }
+
+            .analysis-section p {
+                margin: 1rem 0;
+                color: #4a5568;
+                line-height: 1.6;
+            }
+
+            .analysis-section ul,
+            .analysis-section ol {
+                padding-left: 1.5rem;
+                margin: 1rem 0;
+            }
+
+            .analysis-section li {
+                margin-bottom: 0.8rem;
+                color: #4a5568;
+                line-height: 1.5;
+            }
+
+            .analysis-section ul li {
+                list-style-type: none;
+                position: relative;
+                padding-left: 1.5rem;
+            }
+
+                .analysis-section ul li:before {
+                    content: "•";
+                    color: var(--msunduzi-dark-green);
+                    font-weight: bold;
+                    position: absolute;
+                    left: 0;
+                    font-size: 1.2rem;
+                }
+
+            .analysis-section ol {
+                counter-reset: item;
+            }
+
+                .analysis-section ol li {
+                    counter-increment: item;
+                    list-style-type: none;
+                    position: relative;
+                    padding-left: 2rem;
+                }
+
+                    .analysis-section ol li:before {
+                        content: counter(item) ".";
+                        position: absolute;
+                        left: 0;
+                        color: var(--msunduzi-dark-green);
+                        font-weight: bold;
+                    }
+
+            .analysis-section strong {
+                color: var(--msunduzi-dark-green);
+                font-weight: 700;
+            }
+
+        /* Privacy Footer */
+        .privacy-footer {
+            background-color: rgba(2, 104, 52, 0.05);
+            border-top: 1px solid rgba(2, 104, 52, 0.1);
+            padding: 1.2rem 2rem;
+            border-radius: 0 0 16px 16px;
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Custom Icon Colors */
+        .bi-magic {
+            color: var(--msunduzi-yellow);
+        }
+
+        .bi-robot {
+            color: var(--msunduzi-white);
+        }
+
+        .bi-graph-up {
+            color: var(--msunduzi-dark-green);
+        }
+
+        .bi-shield-check {
+            color: var(--msunduzi-dark-green);
+        }
+
+        .bi-file-pdf {
+            color: var(--msunduzi-red);
+        }
+
+        .bi-briefcase {
+            color: var(--msunduzi-blue);
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .cv-hero-banner {
+                height: 180px;
+                padding: 0 20px;
+            }
+
+                .cv-hero-banner h3 {
+                    font-size: 2rem;
+                }
+
+                .cv-hero-banner p {
+                    font-size: 1rem;
+                }
+
+            .cv-form-container {
+                padding: 1.5rem;
+            }
+
+            .btn-success {
+                width: 100%;
+                padding: 16px 20px;
+            }
+
+            .cv-analysis-simple {
+                padding: 1.5rem;
+            }
+
+            .analysis-section h4 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<!-- Hero Banner -->
+<div class="cv-hero-banner">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-magic" style="font-size: 2.5rem; z-index: 1;"></i>
+        <div style="z-index: 1;">
+            <h3 class="mb-1">AI CV Analyzer</h3>
+            <p class="mb-0">Get personalized, AI-powered feedback to improve your CV and land your dream job</p>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="cv-main-content">
+    <!-- Error Display -->
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>@ViewBag.Error</div>
+        </div>
+    }
+
+    <!-- Upload Form -->
+    <div class="cv-form-container">
+        <form method="post" enctype="multipart/form-data" asp-action="Analyze" id="cvForm">
+            @Html.AntiForgeryToken()
+
+            <!-- CV Upload -->
+            <div class="mb-4">
+                <label class="form-label">
+                    <i class="bi bi-file-pdf"></i> Upload Your CV (PDF Only)
+                </label>
+                <div class="file-upload-container">
+                    <input type="file" name="CvFile" class="form-control" accept=".pdf" required id="cvFile" />
+                    <label for="cvFile" class="file-upload-label">
+                        <i class="bi bi-cloud-arrow-up"></i>
+                        <h5 class="mt-2">Drop your CV here or click to browse</h5>
+                        <p class="text-muted mb-0">Supported format: PDF (Max 5MB)</p>
+                        <div class="mt-2">
+                            <span class="badge bg-dark-green" style="background-color: var(--msunduzi-dark-green);">
+                                <i class="bi bi-shield-check"></i> Secure Upload
+                            </span>
+                        </div>
+                    </label>
+                </div>
+                <div id="fileNameDisplay" class="text-success mt-2" style="display: none;">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span id="fileName"></span> selected
+                </div>
+            </div>
+
+            <!-- Job Selection -->
+            <div class="mb-4">
+                <label class="form-label">
+                    <i class="bi bi-briefcase"></i> Target Job Position (Optional)
+                </label>
+                <select name="JobTitle" class="form-select">
+                    <option value="">-- Select a job title for targeted analysis --</option>
+                    @if (ViewBag.JobTitles != null)
+                    {
+                        foreach (var job in ViewBag.JobTitles)
+                        {
+                            <option value="@job">@job</option>
+                        }
+                    }
+                </select>
+                <div class="form-text">
+                    <i class="bi bi-info-circle"></i> Selecting a specific job will provide tailored suggestions
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-success" id="analyzeBtn">
+                    <i class="bi bi-robot"></i> Analyze CV with AI
+                </button>
+            </div>
+
+            <!-- Processing Indicator -->
+            <div class="ai-processing" id="processing">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h4 class="mt-3 text-dark-green">AI is analyzing your CV...</h4>
+                <p class="text-muted">This may take a moment as our AI reviews your document</p>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    @if (Model.HasResult)
+    {
+        <div>
+            <!-- Results Header -->
+            <div class="alert alert-info d-flex align-items-center gap-3">
+                <i class="bi bi-graph-up" style="font-size: 2rem;"></i>
+                <div>
+                    <h4 class="alert-heading mb-1">AI Analysis Complete!</h4>
+                    <p class="mb-0">Your personalized CV analysis is ready below</p>
+                </div>
+            </div>
+
+            <!-- Analysis Results -->
+            <div class="cv-analysis-simple">
+                @Html.Raw(Model.AnalysisResult)
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-wrap gap-3 mt-4 justify-content-center">
+                <button class="btn btn-primary" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Print Analysis
+                </button>
+                <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-clockwise"></i> Analyze Another CV
+                </a>
+                <button class="btn btn-outline-dark-green" onclick="downloadAnalysis()" style="border-color: var(--msunduzi-dark-green); color: var(--msunduzi-dark-green);">
+                    <i class="bi bi-download"></i> Save as PDF
+                </button>
+            </div>
+
+            <!-- Tips -->
+            <div class="mt-4 p-3 rounded" style="background-color: rgba(242, 185, 15, 0.1); border-left: 4px solid var(--msunduzi-yellow);">
+                <h5 class="mb-2" style="color: var(--msunduzi-dark-green);">
+                    <i class="bi bi-lightbulb"></i> Next Steps
+                </h5>
+                <p class="mb-0 small">Implement the suggestions above, then visit our <a href="#" style="color: var(--msunduzi-dark-green); font-weight: 600;">Job Portal</a> to apply for positions in Msunduzi Municipality.</p>
+            </div>
+        </div>
+    }
+
+    <!-- Privacy Footer -->
+    <div class="privacy-footer">
+        <i class="bi bi-shield-check"></i>
+        <small>
+            <strong>Privacy Assured:</strong> Your CV is processed securely using AI and deleted after analysis. We do not store your personal documents.
+        </small>
+    </div>
+</div>
+
+<!-- Add Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<script>
+    // File name display
+    document.getElementById('cvFile').addEventListener('change', function(e) {
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const fileName = document.getElementById('fileName');
+
+        if (this.files.length > 0) {
+            const file = this.files[0];
+            fileName.textContent = file.name;
+            fileNameDisplay.style.display = 'block';
+
+            // Add checkmark animation
+            fileNameDisplay.style.opacity = '0';
+            setTimeout(() => {
+                fileNameDisplay.style.transition = 'opacity 0.3s';
+                fileNameDisplay.style.opacity = '1';
+            }, 10);
+        } else {
+            fileNameDisplay.style.display = 'none';
+        }
+    });
+
+    // Form submission with loading indicator
+    document.getElementById('cvForm').addEventListener('submit', function(e) {
+        const fileInput = document.getElementById('cvFile');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const processing = document.getElementById('processing');
+
+        if (fileInput.files.length === 0) {
+            e.preventDefault();
+            alert('Please select a CV file to analyze.');
+            return;
+        }
+
+        // Show processing, hide button
+        analyzeBtn.style.display = 'none';
+        processing.style.display = 'block';
+
+        // Optional: Add a small delay to show the loading state
+        setTimeout(() => {
+            // Form will submit normally
+        }, 100);
+    });
+
+    // Download analysis function
+    function downloadAnalysis() {
+        alert('PDF download feature would be implemented here.\nThis would generate a downloadable report of your analysis.');
+        // In production, this would call a backend endpoint to generate PDF
+    }
+
+    // Smooth scrolling for results
+    @if (Model.HasResult)
+    {
+            <text>
+            window.addEventListener('load', function() {
+                setTimeout(function() {
+                    const results = document.querySelector('.cv-analysis-simple');
+                    if (results) {
+                        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }, 300);
+            });
+            </text>
+    }
+</script>

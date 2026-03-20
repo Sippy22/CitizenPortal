@@ -1,0 +1,790 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+<style>
+    /* ===== ANIMATIONS ===== */
+    @@keyframes fadeInUp {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    @@keyframes fadeInLeft {
+        from
+
+    {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    }
+
+    @@keyframes fadeInRight {
+        from
+
+    {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    }
+
+    @@keyframes scaleIn {
+        from
+
+    {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    }
+
+    @@keyframes float {
+        0%
+
+    {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+
+    }
+
+    @@keyframes pulse {
+        0%
+
+    {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(206, 143, 47, 0.2);
+    }
+
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 8px 25px rgba(206, 143, 47, 0.4);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(206, 143, 47, 0.2);
+    }
+
+    }
+
+    @@keyframes shimmer {
+        0%
+
+    {
+        background-position: -1000px 0;
+    }
+
+    100% {
+        background-position: 1000px 0;
+    }
+
+    }
+
+    @@keyframes rotate {
+        from
+
+    {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    /* Hero Section Styles */
+    .hero-section {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        height: 500px;
+        background-image: url('@Url.Content("~/lib/Images/commulink_hero_blended.png")');
+        background-size: cover;
+        background-position: center;
+        padding: 0;
+        margin: 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 6s infinite;
+        }
+
+    .hero-title {
+        font-weight: bolder;
+        color: #006341;
+        text-align: center;
+        margin: 40px 0 10px 0;
+        opacity: 0;
+        animation: fadeInLeft 1s ease 0.2s forwards;
+    }
+
+    .hero-subtitle {
+        font-weight: normal;
+        color: #006341;
+        max-width: 800px;
+        text-align: center;
+        margin: 10px auto 25px auto;
+        opacity: 0;
+        animation: fadeInRight 1s ease 0.4s forwards;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin: 0 auto 60px auto;
+        opacity: 0;
+        animation: fadeInUp 1s ease 0.6s forwards;
+    }
+
+    .btn-report {
+        background-color: #CE8F2F;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-report::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-report:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-report:hover {
+            background-color: #b37d2a;
+            color: white;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(206, 143, 47, 0.4);
+        }
+
+    .btn-chat {
+        background-color: #2C3E50;
+        padding: 10px 23px;
+        color: white;
+        border: solid 2px #2C3E50;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-chat::before {
+            content: '🤖';
+            position: absolute;
+            left: -30px;
+            transition: left 0.3s ease;
+        }
+
+        .btn-chat:hover::before {
+            left: 10px;
+        }
+
+        .btn-chat:hover {
+            background-color: #2C3E50;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(44, 62, 80, 0.4);
+            padding-left: 40px;
+        }
+
+    /* Section Headers */
+    .section-header {
+        text-align: center;
+        margin: 40px 0 20px 0;
+        color: #006341;
+        font-weight: 700;
+        font-size: 32px;
+        position: relative;
+        padding-bottom: 15px;
+        opacity: 0;
+        animation: fadeInUp 1s ease forwards;
+    }
+
+        .section-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: #CE8F2F;
+            transition: width 0.3s ease;
+        }
+
+        .section-header:hover::after {
+            width: 120px;
+            background: #006341;
+        }
+
+    .section-subtitle {
+        text-align: center;
+        color: #555;
+        margin-bottom: 40px;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        font-size: 18px;
+        opacity: 0;
+        animation: fadeInUp 1s ease 0.2s forwards;
+    }
+
+    /* Card Styles */
+    .services-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 30px;
+        justify-content: center;
+        padding: 20px 20px 60px 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .service-card {
+        width: 300px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 6px 15px rgba(0, 99, 65, 0.1);
+        text-align: center;
+        padding: 25px 20px;
+        position: relative;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        border: 1px solid rgba(206, 143, 47, 0.1);
+        opacity: 0;
+        animation: scaleIn 0.6s ease forwards;
+    }
+
+        .service-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .service-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .service-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .service-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .service-card:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+
+        .service-card:nth-child(6) {
+            animation-delay: 0.6s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 30px rgba(206, 143, 47, 0.3);
+        }
+
+    .card-top-strip {
+        width: 100%;
+        height: 8px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-radius: 16px 16px 0 0;
+        transition: height 0.3s ease;
+    }
+
+    .service-card:hover .card-top-strip {
+        height: 12px;
+    }
+
+    .strip-report {
+        background: #CE8F2F;
+    }
+
+    .strip-news {
+        background: #006341;
+    }
+
+    .strip-ai {
+        background: #2C3E50;
+    }
+
+    .strip-cv {
+        background: #006341;
+    }
+
+    .strip-education {
+        background: #CE8F2F;
+    }
+
+    .strip-business {
+        background: #2C3E50;
+    }
+
+    .card-icon {
+        font-size: 48px;
+        margin: 20px 0 15px 0;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .service-card:hover .card-icon {
+        transform: scale(1.2) rotate(5deg);
+    }
+
+    .icon-report {
+        color: #CE8F2F;
+    }
+
+    .icon-news {
+        color: #006341;
+    }
+
+    .icon-ai {
+        color: #2C3E50;
+    }
+
+    .icon-cv {
+        color: #006341;
+    }
+
+    .icon-education {
+        color: #CE8F2F;
+    }
+
+    .icon-business {
+        color: #2C3E50;
+    }
+
+    .service-card h3 {
+        margin-top: 10px;
+        font-size: 20px;
+        font-weight: 600;
+        color: #006341;
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.3s ease;
+    }
+
+    .service-card:hover h3 {
+        color: #CE8F2F;
+    }
+
+    .service-card p {
+        font-size: 14px;
+        color: #555;
+        margin: 10px 0 25px;
+        line-height: 1.5;
+        flex-grow: 1;
+        transition: color 0.3s ease;
+    }
+
+    .service-card:hover p {
+        color: #333;
+    }
+
+    .card-btn {
+        padding: 10px 25px;
+        border-radius: 8px;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        margin-top: auto;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .card-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .card-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .card-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+    .btn-report-card {
+        background: #CE8F2F;
+        color: white;
+    }
+
+    .btn-news-card {
+        background: #006341;
+        color: white;
+    }
+
+    .btn-ai-card {
+        background: #2C3E50;
+        color: white;
+    }
+
+    .btn-cv-card {
+        background: #006341;
+        color: white;
+    }
+
+    .btn-education-card {
+        background: #CE8F2F;
+        color: white;
+    }
+
+    .btn-business-card {
+        background: #2C3E50;
+        color: white;
+    }
+
+    /* Features Highlight */
+    .ai-features-highlight {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 60px 20px;
+        margin: 40px 0;
+        text-align: center;
+        border-top: 3px solid #CE8F2F;
+        border-bottom: 3px solid #CE8F2F;
+        position: relative;
+        overflow: hidden;
+        opacity: 0;
+        animation: fadeInUp 1s ease 0.4s forwards;
+    }
+
+        .ai-features-highlight::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(206,143,47,0.05) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+
+    .highlight-title {
+        color: #006341;
+        margin-bottom: 30px;
+        font-weight: 700;
+        font-size: 36px;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+        transition: transform 0.3s ease;
+    }
+
+        .highlight-title:hover {
+            transform: scale(1.05);
+            color: #CE8F2F;
+        }
+
+    .highlight-subtitle {
+        color: #555;
+        max-width: 800px;
+        margin: 0 auto 40px auto;
+        font-size: 18px;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Content after hero */
+    .content-after-hero {
+        width: 100%;
+        background: white;
+        position: relative;
+        z-index: 2;
+        padding-bottom: 20px;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 992px) {
+        .services-container {
+            gap: 20px;
+        }
+
+        .service-card {
+            width: calc(50% - 20px);
+            min-width: 280px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .hero-section {
+            height: 350px;
+            padding: 20px;
+        }
+
+        .hero-title {
+            font-size: 24px;
+            text-align: center;
+            margin: 30px 0 10px 0;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+        }
+
+        .hero-buttons {
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto 40px auto;
+        }
+
+        .btn-report, .btn-chat {
+            width: 100%;
+            text-align: center;
+        }
+
+        .service-card {
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .section-header {
+            font-size: 28px;
+            margin: 30px 0 15px 0;
+        }
+
+        .highlight-title {
+            font-size: 28px;
+        }
+    }
+</style>
+
+<div class="home-page">
+    <!-- Hero Section - ONLY the background image -->
+    <div class="hero-section">
+        <!-- Empty div for background image -->
+    </div>
+
+    <!-- All text content comes AFTER the hero section -->
+    <div class="content-after-hero">
+        <h1 class="hero-title">Welcome to Your Platform Name</h1>
+        <h3 class="hero-subtitle">Your direct line to AI-powered career tools, community services, and personal development resources</h3>
+
+        <div class="hero-buttons">
+            <a asp-controller="Issues" asp-action="Create" class="btn-report">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>Report a Problem
+            </a>
+            <a asp-controller="ChatMessages" asp-action="Chat" class="btn-chat">
+                <i class="bi bi-robot me-2"></i>Chat with AI Assistant
+            </a>
+        </div>
+
+        <div class="ai-features-highlight">
+            <h2 class="highlight-title">AI-Powered Tools for Your Growth</h2>
+            <p class="highlight-subtitle">Leverage cutting-edge AI technology to enhance your career, education, and business opportunities</p>
+        </div>
+
+        <h2 class="section-header">Our Services</h2>
+        <p class="section-subtitle">Everything you need to succeed - from community reporting to personal development</p>
+
+        <div class="services-container">
+            <!-- Report Issues Card -->
+            <div class="service-card">
+                <div class="card-top-strip strip-report"></div>
+                <div class="card-icon icon-report animate-float" style="animation: float 3s ease-in-out infinite;">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <h3>Report Issues</h3>
+                <p>Report problems in your community quickly and easily. Help make your neighborhood better for everyone.</p>
+                <a asp-controller="Issues" asp-action="Create" class="card-btn btn-report-card">
+                    Report Problem
+                </a>
+            </div>
+
+            <!-- News & Alerts Card -->
+            <div class="service-card">
+                <div class="card-top-strip strip-news"></div>
+                <div class="card-icon icon-news animate-float" style="animation: float 3s ease-in-out infinite 0.2s;">
+                    <i class="bi bi-newspaper"></i>
+                </div>
+                <h3>News & Alerts</h3>
+                <p>Stay informed about community updates, events, and important announcements in your area.</p>
+                <a asp-controller="NewsUpdates" asp-action="Create" class="card-btn btn-news-card">
+                    View Updates
+                </a>
+            </div>
+
+            <!-- AI Assistant Card -->
+            <div class="service-card">
+                <div class="card-top-strip strip-ai"></div>
+                <div class="card-icon icon-ai animate-float" style="animation: float 3s ease-in-out infinite 0.4s;">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <h3>AI Assistant</h3>
+                <p>Get instant answers to your questions and guidance on using our services effectively.</p>
+                <a asp-controller="ChatMessages" asp-action="Chat" class="card-btn btn-ai-card">
+                    Chat Now
+                </a>
+            </div>
+
+            <!-- CV Analyzer Card -->
+            <div class="service-card">
+                <div class="card-top-strip strip-cv"></div>
+                <div class="card-icon icon-cv animate-float" style="animation: float 3s ease-in-out infinite 0.6s;">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <h3>CV Analyzer</h3>
+                <p>Upload your CV and get AI-powered suggestions to improve your chances of landing that job.</p>
+                <a asp-controller="CvAnalysis" asp-action="Index" class="card-btn btn-cv-card">
+                    Analyze CV
+                </a>
+            </div>
+
+            <!-- Educational Guidance Card -->
+            <div class="service-card">
+                <div class="card-top-strip strip-education"></div>
+                <div class="card-icon icon-education animate-float" style="animation: float 3s ease-in-out infinite 0.8s;">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <h3>Finish School</h3>
+                <p>Get personalized guidance on continuing your education and finding the right path forward.</p>
+                <a asp-controller="EducationalGuidance" asp-action="Index" class="card-btn btn-education-card">
+                    Get Guidance
+                </a>
+            </div>
+
+            <!-- Business Startup Card -->
+            <div class="service-card">
+                <div class="card-top-strip strip-business"></div>
+                <div class="card-icon icon-business animate-float" style="animation: float 3s ease-in-out infinite 1s;">
+                    <i class="bi bi-shop"></i>
+                </div>
+                <h3>Start a Business</h3>
+                <p>Turn your business idea into reality with AI-generated guidance on licensing and setup.</p>
+                <a asp-controller="BusinessGuidance" asp-action="Index" class="card-btn btn-business-card">
+                    Start Planning
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add smooth scroll animation
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+
+    // Add intersection observer for scroll animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    // Observe all animated elements
+    document.querySelectorAll('.service-card, .section-header, .section-subtitle, .ai-features-highlight').forEach(el => {
+        observer.observe(el);
+    });
+
+    // Add rotate animation to icons on hover
+    document.querySelectorAll('.card-icon i').forEach(icon => {
+        icon.addEventListener('mouseenter', function() {
+            this.style.animation = 'rotate 0.5s ease';
+        });
+        icon.addEventListener('mouseleave', function() {
+            this.style.animation = '';
+        });
+    });
+</script>

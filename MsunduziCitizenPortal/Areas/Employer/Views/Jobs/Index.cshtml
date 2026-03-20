@@ -1,0 +1,174 @@
+﻿@model IEnumerable<MsunduziCitizenPortal.Models.Job>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+
+<h1 class="mb-4" style="color:#c49a00;">Job Listings Board</h1>
+<p style="margin-top:-10px; color:#666;">
+    Municipal vacancies, local businesses, internships, learnerships & community opportunities.
+</p>
+
+<div class="row mt-4">
+
+    @foreach (var job in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm" style="border-radius:12px;">
+                <div class="card-body">
+
+                    <!-- Job Title -->
+                    <h5 class="card-title" style="color:#a50000; font-weight:700;">
+                        @job.Title
+                    </h5>
+
+                    <hr />
+
+                    <!-- Provider -->
+                    <p class="mb-1">
+                        <strong>Provider:</strong> @job.Employer?.EmployerName
+                    </p>
+
+                    <!-- Category -->
+                    <p class="mb-1">
+                        <strong>Category:</strong> @job.JobType?.TypeName
+                    </p>
+
+                    <!-- Location -->
+                    <p class="mb-3">
+                        <strong>Location:</strong> @job.Location
+                    </p>
+
+                    <!-- Requirements -->
+                    <p class="mb-3">
+                        <strong>Requirements:</strong> @job.Description
+                    </p>
+
+                    <hr />
+
+                    <!-- Closing Date -->
+                    <p class="mb-3">
+                        <strong>Closing:</strong> @job.ClosingDate?.ToString("dd MMM yyyy")
+                    </p>
+
+                    <!-- Apply Button -->
+                    <a asp-action="Details" asp-controller="Jobs" asp-route-id="@job.JobId"
+                     
+                       class="btn"
+                       style="background:#a50000; color:white; width:100px; border-radius:8px;">
+                        Apply
+                    </a>
+
+                    <!-- Admin links -->
+                    <div class="mt-3">
+                        <a asp-action="Edit" asp-route-id="@job.JobId">Edit</a> |
+                        <a asp-action="Details" asp-route-id="@job.JobId">Details</a> |
+                        <a asp-action="Delete" asp-route-id="@job.JobId">Delete</a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Location)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.SalaryRange)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ClosingDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PostedDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ContactEmail)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ApplicationLink)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsActive)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Department)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Employer)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.JobType)
+            </th>
+        
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Description)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Location)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.SalaryRange)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ClosingDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.PostedDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ContactEmail)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ApplicationLink)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsActive)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Department.DepartmentId)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Employer.EmployerId)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.JobType.JobTypeId)
+            </td>
+         
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.JobId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.JobId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.JobId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

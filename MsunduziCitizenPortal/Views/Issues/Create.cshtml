@@ -1,0 +1,616 @@
+﻿@model MsunduziCitizenPortal.Models.Issue
+
+@{
+    ViewData["Title"] = "Create Issue";
+}
+
+<head>
+    <style>
+        :root {
+            --msunduzi-dark-green: #026834;
+            --msunduzi-white: #FEFEFE;
+            --msunduzi-black: #010101;
+            --msunduzi-red: #D91315;
+            --msunduzi-yellow: #F2B90F;
+            --msunduzi-light-grey: #DBD9D8;
+            --msunduzi-light-green: #E8F5EB;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+        }
+
+        /* Header */
+        h1 {
+            color: var(--msunduzi-dark-green);
+            font-weight: 700;
+            border-bottom: 3px solid var(--msunduzi-yellow);
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        /* Card Styling */
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(2, 104, 52, 0.08);
+            margin-bottom: 20px;
+            border-top: 4px solid var(--msunduzi-dark-green);
+            transition: transform 0.3s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(2, 104, 52, 0.12);
+            }
+
+        .card-title {
+            color: var(--msunduzi-dark-green);
+            font-weight: 600;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--msunduzi-light-grey);
+            margin-bottom: 20px;
+        }
+
+        /* Form Controls */
+        .form-control, .form-select {
+            border: 2px solid var(--msunduzi-light-grey);
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--msunduzi-dark-green);
+                box-shadow: 0 0 0 0.25rem rgba(2, 104, 52, 0.15);
+            }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        /* Drop Area Styling */
+        #drop-area {
+            width: 100%;
+            height: 250px;
+            border: 3px dashed var(--msunduzi-light-grey);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            text-align: center;
+            background-color: var(--msunduzi-white);
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+            #drop-area.active {
+                border-color: var(--msunduzi-yellow);
+                background-color: rgba(242, 185, 15, 0.05);
+                border-style: solid;
+            }
+
+            #drop-area.has-image {
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+            }
+
+                #drop-area.has-image .drag-text {
+                    display: none;
+                }
+
+        .drag-text {
+            padding: 30px;
+            color: #666;
+        }
+
+            .drag-text i {
+                color: var(--msunduzi-dark-green);
+                margin-bottom: 15px;
+            }
+
+        #image-preview {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+            display: none;
+        }
+
+        /* Buttons */
+        .btn-success {
+            background-color: var(--msunduzi-dark-green);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-success:hover {
+                background-color: #024d28;
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(2, 104, 52, 0.3);
+            }
+
+        .btn-secondary {
+            background-color: var(--msunduzi-light-grey);
+            border: none;
+            color: var(--msunduzi-black);
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-secondary:hover {
+                background-color: #c9c7c6;
+                transform: translateY(-2px);
+            }
+
+        .btn-outline-primary {
+            border: 2px solid var(--msunduzi-dark-green);
+            color: var(--msunduzi-dark-green);
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-outline-primary:hover {
+                background-color: var(--msunduzi-dark-green);
+                color: white;
+            }
+
+        .btn-danger {
+            background-color: var(--msunduzi-red);
+            border: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+            .btn-danger:hover {
+                background-color: #b80f11;
+                transform: translateY(-2px);
+            }
+
+        .btn-remove {
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* Alerts */
+        .alert-success {
+            background-color: rgba(2, 104, 52, 0.1);
+            border: 1px solid var(--msunduzi-dark-green);
+            color: var(--msunduzi-dark-green);
+            border-radius: 8px;
+            border-left: 5px solid var(--msunduzi-dark-green);
+        }
+
+        .alert-danger {
+            background-color: rgba(217, 19, 21, 0.1);
+            border: 1px solid var(--msunduzi-red);
+            color: #721c24;
+            border-radius: 8px;
+            border-left: 5px solid var(--msunduzi-red);
+        }
+
+        /* Tips Card */
+        .card:has(.text-muted) {
+            background-color: var(--msunduzi-light-green);
+            border-top: 4px solid var(--msunduzi-yellow);
+        }
+
+        .text-muted li {
+            margin-bottom: 8px;
+            padding-left: 5px;
+        }
+
+            .text-muted li:before {
+                content: "✓";
+                color: var(--msunduzi-dark-green);
+                font-weight: bold;
+                margin-right: 10px;
+            }
+
+        /* Validation */
+        .validation-message {
+            color: var(--msunduzi-red);
+            font-size: 14px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .form-control.is-invalid, .form-select.is-invalid {
+            border-color: var(--msunduzi-red);
+        }
+
+            .form-control.is-invalid:focus {
+                box-shadow: 0 0 0 0.25rem rgba(217, 19, 21, 0.15);
+            }
+
+        /* File Info */
+        .file-info {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--msunduzi-dark-green);
+            background-color: rgba(2, 104, 52, 0.05);
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: none;
+            border-left: 3px solid var(--msunduzi-yellow);
+        }
+
+        /* Required field indicator */
+        .form-label:after {
+            content: " *";
+            color: var(--msunduzi-red);
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            #drop-area
+
+        {
+            height: 200px;
+        }
+
+        .card {
+            margin-bottom: 15px;
+        }
+
+        .btn-success, .btn-secondary {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .form-group.mt-4 {
+            text-align: center;
+        }
+
+        }
+    </style>
+</head>
+
+<div class="container mt-4">
+    <h1>
+        <i class="fas fa-exclamation-circle me-2" style="color: var(--msunduzi-yellow);"></i>
+        Report New Issue
+    </h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-8">
+            <form asp-action="Create" id="issueForm" enctype="multipart/form-data" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <!-- Hidden field to store image data -->
+                <input type="hidden" asp-for="ImageBase64" id="imageBase64" />
+
+                <!-- Issue Information Card -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-info-circle me-2" style="color: var(--msunduzi-dark-green);"></i>
+                            Issue Information
+                        </h5>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="UserId" class="form-label">Reported By</label>
+                                    <select asp-for="UserId" class="form-select" asp-items="ViewBag.UserId" required>
+                                        <option value="">-- Select User --</option>
+                                    </select>
+                                    <span asp-validation-for="UserId" class="validation-message"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="CategoryId" class="form-label">Category</label>
+                                    <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId" required>
+                                        <option value="">-- Select Category --</option>
+                                    </select>
+                                    <span asp-validation-for="CategoryId" class="validation-message"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Title" class="form-label">Issue Title</label>
+                            <input asp-for="Title" class="form-control" placeholder="e.g., Damaged Street Light on Main Road" required />
+                            <div class="form-text">Be specific and concise</div>
+                            <span asp-validation-for="Title" class="validation-message"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Description" class="form-label">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="4"
+                                      placeholder="Please describe the issue in detail. Include any relevant information that can help us resolve it quickly..."
+                                      required></textarea>
+                            <div class="form-text">The more details you provide, the faster we can help</div>
+                            <span asp-validation-for="Description" class="validation-message"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Location" class="form-label">Location</label>
+                            <input asp-for="Location" class="form-control"
+                                   placeholder="e.g., Corner of Church Street and Commercial Road, Pietermaritzburg"
+                                   required />
+                            <div class="form-text">Specific address, intersection, or landmark</div>
+                            <span asp-validation-for="Location" class="validation-message"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Upload Card -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-camera me-2" style="color: var(--msunduzi-dark-green);"></i>
+                            Attach Image (Optional)
+                        </h5>
+                        <p class="text-muted mb-3">A picture helps us understand and resolve your issue faster</p>
+
+                        <div class="form-group mb-3">
+                            <div id="drop-area">
+                                <div class="drag-text">
+                                    <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                                    <h5>Drag & Drop your image here</h5>
+                                    <p class="text-muted mb-3">or</p>
+                                    <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('fileInput').click()">
+                                        <i class="fas fa-folder-open me-2"></i> Browse Files
+                                    </button>
+                                    <p class="text-muted mt-3">Supports: JPG, PNG, GIF (Max 5MB)</p>
+                                </div>
+                                <img id="image-preview" alt="Preview" />
+                            </div>
+                            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/gif" style="display: none;" />
+                            <div class="file-info" id="fileInfo"></div>
+                            <span asp-validation-for="ImageBase64" class="validation-message"></span>
+                            <button type="button" class="btn btn-danger btn-remove" onclick="removeImage()">
+                                <i class="fas fa-trash me-2"></i> Remove Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-group mt-4 d-flex gap-3">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-paper-plane me-2"></i> Submit Issue Report
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Back to Issues List
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tips Sidebar -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-lightbulb me-2" style="color: var(--msunduzi-yellow);"></i>
+                        Tips for Effective Reporting
+                    </h5>
+                    <ul class="small text-muted mt-3">
+                        <li><strong>Clear Title:</strong> Use specific, descriptive titles</li>
+                        <li><strong>Location Accuracy:</strong> Provide exact address or GPS coordinates if possible</li>
+                        <li><strong>Photo Guidelines:</strong> Take photos from multiple angles in good lighting</li>
+                        <li><strong>Detailed Description:</strong> Include when you first noticed the issue</li>
+                        <li><strong>Safety First:</strong> Don't put yourself at risk to take photos</li>
+                        <li><strong>Follow Up:</strong> You can track your report status in your dashboard</li>
+                        <li><strong>Emergency Issues:</strong> For urgent matters, call 10111 immediately</li>
+                    </ul>
+
+                    <div class="mt-4 p-3 rounded" style="background-color: rgba(242, 185, 15, 0.1); border-left: 4px solid var(--msunduzi-yellow);">
+                        <h6 class="mb-2" style="color: var(--msunduzi-dark-green);">
+                            <i class="fas fa-clock me-2"></i>Response Time
+                        </h6>
+                        <p class="small mb-0">Most issues are reviewed within <strong>24-48 hours</strong>. You'll receive updates via email or SMS.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const dropArea = document.getElementById("drop-area");
+        const fileInput = document.getElementById("fileInput");
+        const imagePreview = document.getElementById("image-preview");
+        const imageBase64 = document.getElementById("imageBase64");
+        const dragText = dropArea.querySelector(".drag-text");
+        const btnRemove = document.querySelector(".btn-remove");
+        const fileInfo = document.getElementById("fileInfo");
+
+        let currentFile = null;
+
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        // Highlight drop area when item is dragged over it
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        // Handle dropped files
+        dropArea.addEventListener('drop', handleDrop, false);
+
+        // Handle file input change
+        fileInput.addEventListener('change', function() {
+            handleFiles(this.files);
+        });
+
+        // Click on drop area to trigger file input
+        dropArea.addEventListener('click', function(e) {
+            if (e.target !== fileInput && !currentFile) {
+                fileInput.click();
+            }
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function highlight() {
+            dropArea.classList.add('active');
+        }
+
+        function unhighlight() {
+            dropArea.classList.remove('active');
+        }
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                const file = files[0];
+                currentFile = file;
+
+                // Check if file is an image
+                if (!file.type.match('image.*')) {
+                    showAlert('Please select an image file (JPG, PNG, or GIF).', 'danger');
+                    return;
+                }
+
+                // Check file size (max 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    showAlert(`File size must be less than 5MB. Your file is ${(file.size / (1024 * 1024)).toFixed(2)}MB.`, 'danger');
+                    return;
+                }
+
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    // Display preview
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    dragText.style.display = 'none';
+
+                    // Store base64 data in hidden field
+                    imageBase64.value = e.target.result;
+
+                    // Update drop area background
+                    dropArea.classList.add('has-image');
+                    dropArea.style.backgroundImage = `url(${e.target.result})`;
+
+                    // Show file info and remove button
+                    fileInfo.innerHTML = `
+                        <i class="fas fa-file-image me-2"></i>
+                        <strong>${file.name}</strong> (${(file.size / 1024).toFixed(2)} KB)
+                        <br><small>${file.type.toUpperCase()} • Uploaded: ${new Date().toLocaleTimeString()}</small>
+                    `;
+                    fileInfo.style.display = 'block';
+                    btnRemove.style.display = 'inline-block';
+
+                    showAlert('Image uploaded successfully!', 'success');
+                };
+
+                reader.onerror = function() {
+                    showAlert('Error reading file. Please try again.', 'danger');
+                };
+
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            // Reset everything
+            imagePreview.style.display = 'none';
+            dragText.style.display = 'block';
+            imageBase64.value = '';
+            dropArea.classList.remove('has-image');
+            dropArea.style.backgroundImage = 'none';
+            btnRemove.style.display = 'none';
+            fileInfo.style.display = 'none';
+            fileInput.value = '';
+            currentFile = null;
+
+            showAlert('Image removed.', 'info');
+        }
+
+        function showAlert(message, type) {
+            // Create a temporary alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type === 'success' ? 'success' : type === 'danger' ? 'danger' : 'info'} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            document.body.appendChild(alertDiv);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 3000);
+        }
+
+        // Form submission handler
+        document.getElementById('issueForm').addEventListener('submit', function(e) {
+            // Basic validation
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.classList.add('is-invalid');
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                showAlert('Please fill in all required fields marked with *.', 'danger');
+            }
+        });
+    </script>
+}

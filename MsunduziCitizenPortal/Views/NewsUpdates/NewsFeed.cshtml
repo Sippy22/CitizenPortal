@@ -1,0 +1,631 @@
+﻿@model MsunduziCitizenPortal.ViewModel.NewsFeedViewModel
+
+@{
+    ViewData["Title"] = "AI Community News Feed";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .news-feed-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .news-feed-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .news-feed-header::before {
+            content: "📰";
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            font-size: 100px;
+            opacity: 0.1;
+        }
+
+        .news-feed-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .news-feed-header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+    .feed-controls {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .search-box {
+        flex: 1;
+        min-width: 250px;
+        position: relative;
+    }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 12px 12px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+            .search-box input:focus {
+                border-color: #667eea;
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            }
+
+    .category-filter {
+        min-width: 200px;
+    }
+
+        .category-filter select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: white;
+        }
+
+    .refresh-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .refresh-btn i {
+            font-size: 18px;
+        }
+
+    .last-updated {
+        color: #666;
+        font-size: 0.9em;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255,255,255,0.9);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+    .loading-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 20px;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .news-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .news-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        border-left: 5px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .news-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .news-card.important {
+            background: linear-gradient(to right, #fff, #fff8e7);
+            border-left-color: #ffc107;
+        }
+
+            .news-card.important::before {
+                content: "⭐";
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                font-size: 20px;
+                opacity: 0.3;
+            }
+
+        .news-card[data-category="Headlines"] {
+            border-left-color: #ff6b6b;
+        }
+
+        .news-card[data-category="Development"] {
+            border-left-color: #4ecdc4;
+        }
+
+        .news-card[data-category="Events"] {
+            border-left-color: #45b7d1;
+        }
+
+        .news-card[data-category="Updates"] {
+            border-left-color: #feca57;
+        }
+
+        .news-card[data-category="Community"] {
+            border-left-color: #ff9ff3;
+        }
+
+        .news-card[data-category="Infrastructure"] {
+            border-left-color: #2c3e50;
+        }
+
+        .news-card[data-category="Safety"] {
+            border-left-color: #ff6b6b;
+        }
+
+    .news-meta {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+        font-size: 0.9em;
+    }
+
+    .category-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8em;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+        .category-badge.primary {
+            background: #667eea20;
+            color: #667eea;
+        }
+
+        .category-badge.success {
+            background: #4ecdc420;
+            color: #2c7a7b;
+        }
+
+        .category-badge.warning {
+            background: #feca5720;
+            color: #d97706;
+        }
+
+        .category-badge.info {
+            background: #45b7d120;
+            color: #0891b2;
+        }
+
+        .category-badge.secondary {
+            background: #6c757d20;
+            color: #495057;
+        }
+
+        .category-badge.dark {
+            background: #2c3e5020;
+            color: #1e293b;
+        }
+
+        .category-badge.danger {
+            background: #ff6b6b20;
+            color: #dc2626;
+        }
+
+    .location {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #666;
+    }
+
+    .time {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #666;
+    }
+
+    .news-headline {
+        font-size: 1.4em;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: #1a202c;
+        line-height: 1.4;
+    }
+
+    .news-summary {
+        color: #4a5568;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        font-size: 1em;
+    }
+
+    .news-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .source {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #667eea;
+        font-weight: 500;
+    }
+
+    .read-more {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.3s;
+    }
+
+        .read-more:hover {
+            gap: 8px;
+            color: #764ba2;
+        }
+
+    .no-results {
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+        .no-results i {
+            font-size: 60px;
+            color: #cbd5e0;
+            margin-bottom: 20px;
+        }
+
+        .no-results h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .no-results p {
+            color: #718096;
+        }
+
+    .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .alert-danger {
+        background-color: #fee;
+        border-left: 5px solid #ff6b6b;
+        color: #c92a2a;
+    }
+
+    @@media (max-width: 768px) {
+        .news-feed-header h1 {
+            font-size: 1.8em;
+        }
+
+        .news-feed-header p {
+            font-size: 1em;
+        }
+
+        .feed-controls {
+            flex-direction: column;
+        }
+
+        .search-box,
+        .category-filter,
+        .refresh-btn {
+            width: 100%;
+        }
+
+        .news-headline {
+            font-size: 1.2em;
+        }
+    }
+</style>
+
+<div class="news-feed-wrapper">
+    <div class="news-feed-header">
+        <h1>📰 AI Community News Feed</h1>
+        <p>Real-time AI-generated news and updates from communities across South Africa</p>
+    </div>
+
+    <div class="feed-controls">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="searchInput" placeholder="Search news..." value="@Model.SearchTerm" />
+        </div>
+
+        <div class="category-filter">
+            <select id="categorySelect">
+                @foreach (var category in Model.Categories)
+                {
+                    if (category == Model.SelectedCategory)
+                    {
+                        <option value="@category" selected>@category</option>
+                    }
+                    else
+                    {
+                        <option value="@category">@category</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <button class="refresh-btn" id="refreshBtn">
+            <i class="bi bi-arrow-clockwise"></i>
+            <span>Refresh Feed</span>
+        </button>
+
+        <div class="last-updated">
+            <i class="bi bi-clock"></i>
+            <span>Last updated: @Model.LastUpdated.ToString("dd MMM yyyy HH:mm")</span>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p>🤖 AI is gathering the latest community news...</p>
+        <small>This may take a few moments</small>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            <strong>⚠️ Error:</strong> @ViewBag.Error
+        </div>
+    }
+
+    <div class="news-feed" id="newsFeed">
+        @if (Model.FeedItems != null && Model.FeedItems.Any())
+        {
+            @foreach (var item in Model.FeedItems)
+            {
+                <div class="news-card @(item.IsImportant ? "important" : "")"
+                     data-category="@item.Category"
+                     data-headline="@item.Headline.ToLower()"
+                     data-summary="@item.Summary.ToLower()"
+                     data-location="@item.Location.ToLower()">
+                    <div class="news-meta">
+                        <span class="category-badge @item.CategoryColor">
+                            <i class="bi bi-@item.CategoryIcon"></i> @item.Category
+                        </span>
+                        <span class="location">
+                            <i class="bi bi-geo-alt"></i> @item.Location
+                        </span>
+                        <span class="time">
+                            <i class="bi bi-clock"></i> @item.TimeAgo
+                        </span>
+                    </div>
+
+                    <h2 class="news-headline">@item.Headline</h2>
+                    <p class="news-summary">@item.Summary</p>
+
+                    <div class="news-footer">
+                        <span class="source">
+                            <i class="bi bi-robot"></i> @item.Source
+                        </span>
+                        <a href="#" class="read-more">
+                            Read more <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="no-results">
+                <i class="bi bi-newspaper"></i>
+                <h3>No News Available</h3>
+                <p>Click the refresh button to load the latest community news.</p>
+            </div>
+        }
+    </div>
+
+    <!-- Empty state template for JavaScript -->
+    <template id="noResultsTemplate">
+        <div class="no-results">
+            <i class="bi bi-search"></i>
+            <h3>No matching news found</h3>
+            <p>Try adjusting your search or filter to find what you're looking for.</p>
+        </div>
+    </template>
+</div>
+
+@section Scripts {
+    <script>
+        let refreshTimeout;
+
+        document.getElementById('refreshBtn').addEventListener('click', async function() {
+            const btn = this;
+            const overlay = document.getElementById('loadingOverlay');
+
+            // Disable button and show loading
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-arrow-clockwise spinning"></i> Refreshing...';
+            overlay.classList.add('active');
+
+            try {
+                const response = await fetch('@Url.Action("RefreshFeed", "NewsUpdates")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Update the feed with new data
+                    location.reload(); // Simple approach - reload to show new data
+                } else {
+                    alert('Failed to refresh feed: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error refreshing feed:', error);
+                alert('Failed to refresh feed. Please try again.');
+            } finally {
+                // Re-enable button and hide loading
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh Feed';
+                overlay.classList.remove('active');
+            }
+        });
+
+        // Search and filter functionality
+        const searchInput = document.getElementById('searchInput');
+        const categorySelect = document.getElementById('categorySelect');
+        const newsFeed = document.getElementById('newsFeed');
+        const newsCards = document.querySelectorAll('.news-card');
+
+        function filterNews() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const category = categorySelect.value;
+            let visibleCount = 0;
+
+            newsCards.forEach(card => {
+                const cardCategory = card.dataset.category;
+                const cardHeadline = card.dataset.headline || '';
+                const cardSummary = card.dataset.summary || '';
+                const cardLocation = card.dataset.location || '';
+
+                const matchesCategory = category === 'All' || cardCategory === category;
+                const matchesSearch = searchTerm === '' ||
+                    cardHeadline.includes(searchTerm) ||
+                    cardSummary.includes(searchTerm) ||
+                    cardLocation.includes(searchTerm);
+
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show no results message if needed
+            const noResults = document.querySelector('.no-results');
+            if (visibleCount === 0 && newsCards.length > 0) {
+                if (!noResults) {
+                    const template = document.getElementById('noResultsTemplate');
+                    const clone = template.content.cloneNode(true);
+                    newsFeed.appendChild(clone);
+                }
+            } else {
+                const existingNoResults = document.querySelector('.no-results');
+                if (existingNoResults && existingNoResults !== newsCards[0]?.parentNode) {
+                    existingNoResults.remove();
+                }
+            }
+        }
+
+        // Debounce search input
+        let searchTimeout;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(filterNews, 300);
+        });
+
+        categorySelect.addEventListener('change', filterNews);
+
+        // Add spinning animation style
+        const style = document.createElement('style');
+        style.textContent = `
+            .spinning {
+                animation: spin 1s linear infinite;
+            }
+            @@keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+}

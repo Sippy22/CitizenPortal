@@ -1,0 +1,882 @@
+﻿@using MsunduziCitizenPortal.ViewModel
+@model EducationalGuidanceViewModel
+
+@{
+    ViewData["Title"] = "Help Me Finish School";
+}
+
+<head>
+    <style>
+        :root {
+            --msunduzi-dark-green: #026834;
+            --msunduzi-white: #FEFEFE;
+            --msunduzi-black: #010101;
+            --msunduzi-red: #D91315;
+            --msunduzi-yellow: #F2B90F;
+            --msunduzi-light-grey: #DBD9D8;
+            --msunduzi-light-green: #E8F5EB;
+            --msunduzi-blue: #1E5F8B;
+            --msunduzi-purple: #6A4C9C;
+        }
+
+        /* Hero Banner */0px;
+            background: linear-gradient(135deg, var(--msunduzi-dark-green) 0%, #038343 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid var(--msunduzi-yellow);
+        }
+
+            .education-hero-banner::before {
+                content: '';
+                position: absolute;
+                top: -50px;
+                right: -50px;
+                width: 250px;
+                height: 250px;
+                background: radial-gradient(circle, rgba(242, 185, 15, 0.3) 0%, transparent 70%);
+                border-radius: 50%;
+            }
+
+            .education-hero-banner h1 {
+                font-weight: 800;
+                letter-spacing: -0.5px;
+                font-size: 2.8rem;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+                position: relative;
+                z-index: 1;
+                margin-bottom: 15px;
+            }
+
+            .education-hero-banner p {
+                opacity: 0.95;
+                font-size: 1.3rem;
+                max-width: 800px;
+                margin: 0 auto;
+                line-height: 1.5;
+                position: relative;
+                z-index: 1;
+            }
+
+            .education-hero-banner .bi-mortarboard {
+                font-size: 4rem;
+                color: var(--msunduzi-yellow);
+                filter: drop-shadow(0 6px 8px rgba(0,0,0,0.3));
+                margin-bottom: 1.5rem;
+                position: relative;
+                z-index: 1;
+            }
+
+        /* Main Content */
+        .education-main-content {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        /* Form Container */
+        .education-form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 15px 40px rgba(2, 104, 52, 0.15);
+            border: 2px solid #e9ecef;
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: var(--msunduzi-white);
+            border: 2px solid rgba(2, 104, 52, 0.1);
+            border-radius: 15px;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.04);
+            transition: all 0.3s ease;
+            border-left: 5px solid var(--msunduzi-yellow);
+        }
+
+            .section-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(2, 104, 52, 0.1);
+            }
+
+        .section-header {
+            background: linear-gradient(to right, rgba(2, 104, 52, 0.05), transparent);
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .section-header h5 {
+                color: var(--msunduzi-dark-green);
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .section-header i {
+                font-size: 1.5rem;
+                color: var(--msunduzi-dark-green);
+            }
+
+        /* Form Elements */
+        .form-label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--msunduzi-light-grey);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background-color: var(--msunduzi-white);
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: var(--msunduzi-dark-green);
+                box-shadow: 0 0 0 3px rgba(2, 104, 52, 0.15);
+                transform: translateY(-1px);
+            }
+
+        .form-text {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-top: 6px;
+            padding-left: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Buttons */
+        .btn-success {
+            background: linear-gradient(135deg, var(--msunduzi-dark-green) 0%, #038343 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 18px 45px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .btn-success:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 30px rgba(2, 104, 52, 0.3);
+                background: linear-gradient(135deg, #024d28 0%, var(--msunduzi-dark-green) 100%);
+            }
+
+        /* Service Tiles */
+        .service-tile {
+            background: var(--msunduzi-white);
+            border-radius: 12px;
+            padding: 1.8rem 1rem;
+            text-align: center;
+            height: 100%;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+            .service-tile:hover {
+                border-color: var(--msunduzi-yellow);
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(2, 104, 52, 0.15);
+            }
+
+            .service-tile i {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+                display: block;
+            }
+
+            .service-tile:nth-child(1) i {
+                color: var(--msunduzi-blue);
+            }
+
+            .service-tile:nth-child(2) i {
+                color: var(--msunduzi-dark-green);
+            }
+
+            .service-tile:nth-child(3) i {
+                color: var(--msunduzi-purple);
+            }
+
+            .service-tile:nth-child(4) i {
+                color: var(--msunduzi-red);
+            }
+
+        /* Results Container */
+        .results-container {
+            margin: 2rem 0;
+        }
+
+        .profile-summary {
+            background: linear-gradient(135deg, rgba(2, 104, 52, 0.08) 0%, rgba(30, 95, 139, 0.08) 100%);
+            border-radius: 12px;
+            padding: 1.8rem;
+            border-left: 5px solid var(--msunduzi-yellow);
+            margin-bottom: 2rem;
+        }
+
+        /* AI Recommendations Content */
+        .recommendations-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid #e9ecef;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .analysis-section {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+            .analysis-section:last-child {
+                border-bottom: none;
+                margin-bottom: 0;
+            }
+
+            .analysis-section h4 {
+                color: var(--msunduzi-dark-green);
+                font-weight: 700;
+                margin-bottom: 1.5rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 3px solid var(--msunduzi-yellow);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 1.3rem;
+            }
+
+            .analysis-section h5 {
+                color: var(--msunduzi-blue);
+                font-weight: 600;
+                margin: 1.5rem 0 1rem 0;
+                font-size: 1.1rem;
+            }
+
+            .analysis-section p {
+                margin: 1rem 0;
+                color: #4a5568;
+                line-height: 1.6;
+            }
+
+            .analysis-section ul,
+            .analysis-section ol {
+                padding-left: 1.5rem;
+                margin: 1rem 0;
+            }
+
+            .analysis-section li {
+                margin-bottom: 0.8rem;
+                color: #4a5568;
+                line-height: 1.5;
+            }
+
+            .analysis-section ul li {
+                list-style-type: none;
+                position: relative;
+                padding-left: 1.5rem;
+            }
+
+                .analysis-section ul li:before {
+                    content: "•";
+                    color: var(--msunduzi-dark-green);
+                    font-weight: bold;
+                    position: absolute;
+                    left: 0;
+                    font-size: 1.2rem;
+                }
+
+            .analysis-section ol {
+                counter-reset: item;
+            }
+
+                .analysis-section ol li {
+                    counter-increment: item;
+                    list-style-type: none;
+                    position: relative;
+                    padding-left: 2rem;
+                }
+
+                    .analysis-section ol li:before {
+                        content: counter(item) ".";
+                        position: absolute;
+                        left: 0;
+                        color: var(--msunduzi-dark-green);
+                        font-weight: bold;
+                    }
+
+            .analysis-section strong {
+                color: var(--msunduzi-dark-green);
+                font-weight: 700;
+            }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+            margin-top: 1.5rem;
+        }
+
+            .timeline::before {
+                content: '';
+                position: absolute;
+                left: 15px;
+                top: 0;
+                bottom: 0;
+                width: 3px;
+                background: linear-gradient(to bottom, var(--msunduzi-dark-green), var(--msunduzi-blue));
+                border-radius: 3px;
+            }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .timeline-point {
+            position: absolute;
+            left: -40px;
+            top: 5px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .timeline-content {
+            padding-left: 15px;
+        }
+
+        /* Alerts */
+        .alert-danger {
+            background-color: rgba(217, 19, 21, 0.1);
+            border: 1px solid var(--msunduzi-red);
+            color: #721c24;
+            border-radius: 12px;
+            border-left: 5px solid var(--msunduzi-red);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Privacy Footer */
+        .privacy-footer {
+            background: linear-gradient(to right, rgba(2, 104, 52, 0.05), rgba(242, 185, 15, 0.05));
+            border-top: 1px solid rgba(2, 104, 52, 0.1);
+            padding: 1.5rem 3rem;
+            margin-top: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            border-radius: 16px;
+        }
+
+            .privacy-footer i {
+                color: var(--msunduzi-dark-green);
+                margin-right: 8px;
+            }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .education-hero-banner {
+                height: 180px;
+                padding: 0 20px;
+            }
+
+                .education-hero-banner h1 {
+                    font-size: 2rem;
+                }
+
+                .education-hero-banner p {
+                    font-size: 1.1rem;
+                }
+
+            .education-form-container {
+                padding: 1.5rem;
+            }
+
+            .btn-success {
+                width: 100%;
+                padding: 16px 20px;
+            }
+
+            .profile-summary .row > div {
+                border-right: none;
+                border-bottom: 1px solid rgba(2, 104, 52, 0.1);
+                padding: 15px 0;
+            }
+
+            .recommendations-content {
+                padding: 1.5rem;
+            }
+
+            .analysis-section h4 {
+                font-size: 1.2rem;
+            }
+
+            .privacy-footer {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<!-- Hero Banner -->
+<div class="education-hero-banner">
+    <div class="mb-4">
+        <i class="bi bi-mortarboard"></i>
+    </div>
+    <h1 class="mb-3">Help Me Finish School</h1>
+    <p class="mb-0">AI-powered educational pathways tailored to your goals, location, and circumstances</p>
+</div>
+
+<!-- Main Content -->
+<div class="education-main-content">
+    <!-- Error Message -->
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-3 mb-4">
+            <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.5rem;"></i>
+            <div class="flex-grow-1">@ViewBag.Error</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!Model.HasRecommendations)
+    {
+        <!-- Form Section -->
+        <div class="education-form-container">
+            <div class="text-center mb-5">
+                <h3 class="mb-2" style="color: var(--msunduzi-dark-green);">
+                    <i class="bi bi-person-badge me-2"></i>Create Your Educational Profile
+                </h3>
+                <p class="text-muted">Complete your profile to receive personalized recommendations for education and career pathways in Msunduzi</p>
+            </div>
+
+            <form method="post" asp-action="GetRecommendations" id="educationForm">
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <!-- Personal Details -->
+                    <div class="col-lg-6">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <i class="bi bi-person-circle"></i>
+                                <h5>Personal Details</h5>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Age" class="form-label">
+                                    <i class="bi bi-calendar3"></i> Your Age
+                                </label>
+                                <input asp-for="Age" class="form-control" type="number" min="16" max="70" required
+                                       placeholder="Enter your age" />
+                                <span asp-validation-for="Age" class="text-danger small d-block mt-1"></span>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle"></i> Must be 16 years or older to use this service
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="CurrentLocation" class="form-label">
+                                    <i class="bi bi-geo-alt"></i> Your Location
+                                </label>
+                                <select asp-for="CurrentLocation" asp-items="Model.LocationOptions"
+                                        class="form-select" required>
+                                    <option value="">-- Select your area in Pietermaritzburg --</option>
+                                </select>
+                                <span asp-validation-for="CurrentLocation" class="text-danger small d-block mt-1"></span>
+                                <div class="form-text">
+                                    <i class="bi bi-pin-map"></i> We'll recommend options near you
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Educational Background -->
+                    <div class="col-lg-6">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <i class="bi bi-journal-bookmark"></i>
+                                <h5>Educational Background</h5>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="LastCompletedGrade" class="form-label">
+                                    <i class="bi bi-award"></i> Last Grade Completed
+                                </label>
+                                <select asp-for="LastCompletedGrade" asp-items="Model.GradeOptions"
+                                        class="form-select" required>
+                                    <option value="">-- Select last completed grade --</option>
+                                </select>
+                                <span asp-validation-for="LastCompletedGrade" class="text-danger small d-block mt-1"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="MatricResults" class="form-label">
+                                    <i class="bi bi-clipboard-check"></i> Matric Results (if applicable)
+                                </label>
+                                <select asp-for="MatricResults" asp-items="Model.MatricResultOptions"
+                                        class="form-select">
+                                    <option value="">-- Select matric results --</option>
+                                </select>
+                                <div class="form-text">
+                                    <i class="bi bi-graph-up"></i> Helps us recommend appropriate pathways
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="TertiaryQualification" class="form-label">
+                                    <i class="bi bi-building"></i> Tertiary Qualifications
+                                </label>
+                                <input asp-for="TertiaryQualification" class="form-control"
+                                       placeholder="e.g., Diploma in Management, Certificate in IT, etc." />
+                                <div class="form-text">
+                                    <i class="bi bi-mortarboard"></i> List any post-school qualifications
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goals & Aspirations -->
+                <div class="section-card mt-3">
+                    <div class="section-header">
+                        <i class="bi bi-bullseye"></i>
+                        <h5>Your Goals & Aspirations</h5>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="StudyGoal" class="form-label">
+                            <i class="bi bi-book"></i> Study Goal
+                        </label>
+                        <textarea asp-for="StudyGoal" class="form-control" rows="3"
+                                  placeholder="What do you want to study or achieve? (e.g., 'I want to complete my matric and study nursing at UKZN')"
+                                  required></textarea>
+                        <span asp-validation-for="StudyGoal" class="text-danger small d-block mt-1"></span>
+                        <div class="form-text">
+                            <i class="bi bi-lightbulb"></i> Be specific about what you want to study
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CareerGoal" class="form-label">
+                            <i class="bi bi-briefcase"></i> Career Goal
+                        </label>
+                        <textarea asp-for="CareerGoal" class="form-control" rows="3"
+                                  placeholder="What career are you aiming for? (e.g., 'I want to become a qualified electrician and start my own business')"></textarea>
+                        <div class="form-text">
+                            <i class="bi bi-flag"></i> Your long-term career aspiration (optional but helpful)
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="bi bi-exclamation-triangle"></i> Challenges Facing
+                        </label>
+                        <select class="form-select" id="challengesSelect" onchange="updateChallenges()">
+                            <option value="">-- Select common challenges --</option>
+                            <option value="Financial constraints">💰 Financial constraints</option>
+                            <option value="Time availability">⏰ Time availability (work/family)</option>
+                            <option value="Transport issues">🚌 Transport issues</option>
+                            <option value="Lack of information">📚 Lack of information/guidance</option>
+                            <option value="Academic difficulties">📝 Academic difficulties</option>
+                            <option value="Family responsibilities">👨‍👩‍👧‍👦 Family responsibilities</option>
+                        </select>
+                        <textarea asp-for="Challenges" class="form-control mt-3" rows="3"
+                                  placeholder="Describe any challenges you're facing that might affect your studies..."></textarea>
+                        <div class="form-text">
+                            <i class="bi bi-heart"></i> We'll suggest solutions to overcome these challenges
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-success" id="submitBtn">
+                        <i class="bi bi-robot"></i> Generate Personalized Education Pathway
+                    </button>
+                    <p class="text-center text-muted small mt-2">
+                        <i class="bi bi-shield-lock"></i> Your information is secure and will only be used to generate recommendations
+                    </p>
+                </div>
+            </form>
+
+            <!-- Service Information -->
+            <div class="mt-5 pt-4 border-top">
+                <h5 class="text-center mb-4" style="color: var(--msunduzi-dark-green);">
+                    <i class="bi bi-question-circle me-2"></i> Who Can Benefit from This Service?
+                </h5>
+                <div class="row">
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="service-tile">
+                            <i class="bi bi-person"></i>
+                            <h6 class="fw-bold">Youth (16-25)</h6>
+                            <p class="small">Complete high school, explore careers, find learnerships</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="service-tile">
+                            <i class="bi bi-person-plus"></i>
+                            <h6 class="fw-bold">Adults (26-40)</h6>
+                            <p class="small">Upgrade skills, change careers, pursue part-time studies</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="service-tile">
+                            <i class="bi bi-arrow-repeat"></i>
+                            <h6 class="fw-bold">Career Changers</h6>
+                            <p class="small">Get new qualifications, find accredited short courses</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="service-tile">
+                            <i class="bi bi-graph-up"></i>
+                            <h6 class="fw-bold">Skill Upgraders</h6>
+                            <p class="small">Advance in current field, management courses, certifications</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Results Section -->
+        <div class="results-container">
+            <!-- Results Header -->
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <i class="bi bi-check-circle-fill" style="font-size: 4rem; color: var(--msunduzi-dark-green);"></i>
+                </div>
+                <h2 class="mb-2" style="color: var(--msunduzi-dark-green);">
+                    Your Personalized Education Pathway
+                </h2>
+                <p class="text-muted">Tailored recommendations for <strong>@Model.CurrentLocation</strong> residents</p>
+            </div>
+
+            <!-- Profile Summary -->
+            <div class="profile-summary">
+                <h5 class="mb-3">
+                    <i class="bi bi-person-circle me-2"></i>Your Profile Summary
+                </h5>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-calendar3" style="color: var(--msunduzi-dark-green);"></i>
+                            <div>
+                                <div class="small text-muted">Age</div>
+                                <div class="fw-bold">@Model.Age years</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-award" style="color: var(--msunduzi-dark-green);"></i>
+                            <div>
+                                <div class="small text-muted">Education Level</div>
+                                <div class="fw-bold">Grade @Model.LastCompletedGrade</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-geo-alt" style="color: var(--msunduzi-dark-green);"></i>
+                            <div>
+                                <div class="small text-muted">Location</div>
+                                <div class="fw-bold">@Model.CurrentLocation</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-bullseye" style="color: var(--msunduzi-dark-green);"></i>
+                            <div>
+                                <div class="small text-muted">Study Goal</div>
+                                <div class="fw-bold">@Model.StudyGoal</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Recommendations -->
+            <div class="recommendations-content">
+                @Html.Raw(Model.AiRecommendations)
+            </div>
+
+            <!-- Action Section -->
+            <div class="mt-5 pt-4 border-top">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h5 class="mb-3">
+                            <i class="bi bi-clock-history me-2"></i>Recommended Timeline
+                        </h5>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-point" style="background-color: var(--msunduzi-dark-green);">1</div>
+                                <div class="timeline-content">
+                                    <h6>Immediate Actions (1-2 weeks)</h6>
+                                    <p class="small text-muted mb-0">Gather documents, make initial inquiries, visit recommended institutions</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-point" style="background-color: var(--msunduzi-blue);">2</div>
+                                <div class="timeline-content">
+                                    <h6>Short-term (1-3 months)</h6>
+                                    <p class="small text-muted mb-0">Apply for courses, submit funding applications, attend open days</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-point" style="background-color: var(--msunduzi-yellow); color: var(--msunduzi-black);">3</div>
+                                <div class="timeline-content">
+                                    <h6>Medium-term (3-12 months)</h6>
+                                    <p class="small text-muted mb-0">Begin studies, develop skills, join support programs, track progress</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5 class="mb-3">
+                            <i class="bi bi-lightning me-2"></i>Quick Actions
+                        </h5>
+                        <div class="d-grid gap-3">
+                            <button class="btn btn-outline-primary d-flex align-items-center justify-content-center gap-2"
+                                    onclick="window.print()">
+                                <i class="bi bi-printer"></i> Print This Education Plan
+                            </button>
+                            <a asp-action="Index" class="btn btn-success d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-plus-circle"></i> Create Another Profile
+                            </a>
+                            <a href="tel:0333922000" class="btn d-flex align-items-center justify-content-center gap-2"
+                               style="background-color: var(--msunduzi-blue); color: white;">
+                                <i class="bi bi-telephone"></i> Call Education Dept: (033) 392 2000
+                            </a>
+                            <a href="#" class="btn d-flex align-items-center justify-content-center gap-2"
+                               style="background-color: var(--msunduzi-yellow); color: var(--msunduzi-black);">
+                                <i class="bi bi-download"></i> Download Resources List
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Privacy Footer -->
+    <div class="privacy-footer">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-shield-check"></i>
+            <small class="text-muted">Powered by AI | Confidential & Secure</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-building"></i>
+            <small class="text-muted">Msunduzi Municipality Education Department</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-handshake"></i>
+            <small class="text-muted">NSFAS Accredited Partner</small>
+        </div>
+    </div>
+</div>
+
+<!-- Add Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+<script>
+    // Update challenges textarea from dropdown
+    function updateChallenges() {
+        const select = document.getElementById('challengesSelect');
+        const textarea = document.querySelector('textarea[name="Challenges"]');
+        if (select.value) {
+            textarea.value = select.value;
+            // Auto-resize
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+        }
+    }
+
+    // Auto-resize textareas
+    document.querySelectorAll('textarea').forEach(textarea => {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+    });
+
+    // Form submission with loading state
+    document.getElementById('educationForm')?.addEventListener('submit', function() {
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            submitBtn.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Generating Your Personalized Pathway...
+            `;
+            submitBtn.disabled = true;
+        }
+    });
+
+    // Age validation
+    document.querySelector('input[name="Age"]')?.addEventListener('change', function() {
+        const age = parseInt(this.value);
+        if (age < 16) {
+            alert('You must be 16 years or older to use this service.');
+            this.value = 16;
+        } else if (age > 70) {
+            alert('Please contact the Msunduzi Education Department directly for specialized assistance: (033) 392 2000');
+            this.value = 70;
+        }
+    });
+
+    @if (Model.HasRecommendations)
+    {
+            <text>
+            // Scroll to results when page loads
+            document.addEventListener('DOMContentLoaded', function() {
+                setTimeout(function() {
+                    document.querySelector('.results-container').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }, 300);
+            });
+            </text>
+    }
+
+    // Download resources function
+    document.querySelector('a[href="#"]')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('This would download a PDF with local resources:\n• Education institutions in Msunduzi\n• Funding application guides\n• Study skills resources\n• Contact directory');
+        // In production: window.location.href = '/Education/DownloadResources';
+    });
+</script>

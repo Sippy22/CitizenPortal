@@ -1,0 +1,99 @@
+﻿@model IEnumerable<MsunduziCitizenPortal.Models.NewsUpdate>
+
+@{
+    ViewData["Title"] = "Index";
+}
+<head>
+    <style>
+        .notice-card {
+            background: #ffffff;
+            border-left: 4px solid #f4c200; /* Yellow indicator */
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            max-width: 700px; /* Optional */
+            font-family: Arial, sans-serif;
+        }
+
+            .notice-card h3 {
+                margin: 0 0 10px 0;
+            }
+
+            .notice-card a {
+                color: #1669c1;
+                text-decoration: underline;
+            }
+
+            .notice-card .posted {
+                color: #555;
+                font-size: 14px;
+                margin-bottom: 12px;
+            }
+
+            .notice-card .clock {
+                margin-right: 4px;
+            }
+
+    </style>
+</head>
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<div class="notice-card">
+    <h3><a href="#">Water Supply Interruption – Northdale Area</a></h3>
+
+    <p class="posted">
+        <span class="clock">🕒</span> Posted: October 20, 2023
+    </p>
+
+    <p>
+        <a href="#">
+            Planned maintenance will cause water supply interruption in the Northdale area on October 25th, 10:00 – 14:00. Residents are advised to store water.
+        </a>
+    </p>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Content)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PublishedDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CreatedByNavigation)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Content)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.PublishedDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CreatedByNavigation.UserId)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.NewsId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.NewsId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.NewsId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
