@@ -1,7 +1,130 @@
-﻿
+﻿@model MsunduziCitizenPortal.ViewModel.EmployerDashboardViewModel
+
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Employer Dashboard";
+    ViewData["PageClass"] = "page-admin-dashboard";
 }
 
-<h1>This is the Employer's' home controller</h1>
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div>
+            <h1>Employer Dashboard</h1>
+            <p>Your job posts and applications on @DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+        </div>
+        <a asp-controller="Jobs" asp-action="Create" class="btn-brand">
+            <i class="bi bi-plus-circle"></i> Post a job
+        </a>
+    </div>
 
+    <!-- Key numbers -->
+    <div class="stat-grid">
+        <a asp-controller="Jobs" asp-action="Index" class="stat-card">
+            <i class="bi bi-briefcase"></i>
+            <div>
+                <span class="stat-value">@Model.ActiveJobs</span>
+                <span class="stat-label">Open job posts</span>
+            </div>
+        </a>
+        <a asp-controller="Jobs" asp-action="Index" class="stat-card highlight">
+            <i class="bi bi-hourglass-split"></i>
+            <div>
+                <span class="stat-value">@Model.ClosingThisWeek</span>
+                <span class="stat-label">Closing this week</span>
+            </div>
+        </a>
+        <div class="stat-card">
+            <i class="bi bi-person-lines-fill"></i>
+            <div>
+                <span class="stat-value">@Model.TotalApplications</span>
+                <span class="stat-label">Applications</span>
+                <span class="stat-note">@Model.NewApplications in the last 7 days</span>
+            </div>
+        </div>
+        <a asp-controller="Departments" asp-action="Index" class="stat-card">
+            <i class="bi bi-diagram-3"></i>
+            <div>
+                <span class="stat-value">@Model.Departments</span>
+                <span class="stat-label">Departments</span>
+            </div>
+        </a>
+        <a asp-controller="Employers" asp-action="Index" class="stat-card">
+            <i class="bi bi-building"></i>
+            <div>
+                <span class="stat-value">@Model.Employers</span>
+                <span class="stat-label">Employers</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="panel-grid">
+        <!-- Latest job posts -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2><i class="bi bi-briefcase"></i> Latest job posts</h2>
+                <a asp-controller="Jobs" asp-action="Index">View all</a>
+            </div>
+            @if (Model.RecentJobs.Any())
+            {
+                <table class="table dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Job</th>
+                            <th>Department</th>
+                            <th>Applications</th>
+                            <th>Closing date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var job in Model.RecentJobs)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.JobId" class="issue-title">@job.Title</a>
+                                    @if (!string.IsNullOrWhiteSpace(job.Location))
+                                    {
+                                        <span class="issue-location"><i class="bi bi-geo-alt"></i> @job.Location</span>
+                                    }
+                                </td>
+                                <td>@job.Department</td>
+                                <td>@job.Applications</td>
+                                <td class="nowrap">@(job.ClosingDate?.ToString("dd MMM yyyy") ?? "No closing date")</td>
+                                <td><span class="status-pill @job.StatusClass">@job.StatusText</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="empty">No jobs posted yet. <a asp-controller="Jobs" asp-action="Create">Post your first job</a>.</p>
+            }
+        </section>
+
+        <!-- Quick actions -->
+        <div class="side-column">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2><i class="bi bi-lightning-charge"></i> Quick actions</h2>
+                </div>
+                <div class="quick-actions">
+                    <a asp-controller="Jobs" asp-action="Create"><i class="bi bi-plus-circle"></i> Post a job</a>
+                    <a asp-controller="Requirements" asp-action="Create"><i class="bi bi-list-check"></i> Add requirement</a>
+                    <a asp-controller="Departments" asp-action="Create"><i class="bi bi-diagram-3"></i> Add department</a>
+                    <a asp-controller="JobTypes" asp-action="Index"><i class="bi bi-tags"></i> Job types</a>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <h2><i class="bi bi-info-circle"></i> Tips for a good job post</h2>
+                </div>
+                <ul class="tips-list">
+                    <li>Set a closing date so applicants know the deadline.</li>
+                    <li>List clear requirements so applicants can see whether they qualify.</li>
+                    <li>Mark filled posts as inactive so they stop showing to citizens.</li>
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>

@@ -3,534 +3,9 @@
 
 @{
     ViewData["Title"] = "Business Startup Portal";
+    ViewData["PageClass"] = "page-business-guidance";
 }
 
-<head>
-    <style>
-        :root {
-            --msunduzi-dark-green: #026834;
-            --msunduzi-white: #FEFEFE;
-            --msunduzi-black: #010101;
-            --msunduzi-red: #D91315;
-            --msunduzi-yellow: #F2B90F;
-            --msunduzi-light-grey: #DBD9D8;
-            --msunduzi-light-green: #E8F5EB;
-            --msunduzi-blue: #1E5F8B;
-            --msunduzi-purple: #6A4C9C;
-            --msunduzi-orange: #F7931E;
-        }
-
-
-        /* Hero Banner */
-        .business-hero-banner {
-            min-height: 220px; /* Allows the banner to grow taller */
-            height: auto; /* Height is determined by content */
-            padding: 3rem 20px; /* Adds breathing room inside the banner */
-            width: 100%;
-            height: 250px;
-            background: linear-gradient(135deg, var(--msunduzi-dark-green) 0%, #024d28 100%);
-            color: white;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            border-bottom: 3px solid var(--msunduzi-yellow);
-        }
-
-            .business-hero-banner::before {
-                content: '';
-                position: absolute;
-                top: -50px;
-                right: -50px;
-                width: 250px;
-                height: 250px;
-                background: radial-gradient(circle, rgba(242, 185, 15, 0.3) 0%, transparent 70%);
-                border-radius: 50%;
-            }
-
-            .business-hero-banner h1 {
-                font-weight: 800;
-                letter-spacing: -0.5px;
-                font-size: 3rem;
-                text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-                position: relative;
-                z-index: 1;
-                margin-bottom: 15px;
-            }
-
-            .business-hero-banner p {
-                opacity: 0.95;
-                font-size: 1.4rem;
-                max-width: 900px;
-                margin: 0 auto;
-                line-height: 1.5;
-                position: relative;
-                z-index: 1;
-            }
-
-            .business-hero-banner .bi-building {
-                font-size: 4.5rem;
-                color: var(--msunduzi-yellow);
-                filter: drop-shadow(0 6px 8px rgba(0,0,0,0.3));
-                margin-bottom: 1.5rem;
-                position: relative;
-                z-index: 1;
-            }
-
-        /* Main Content */
-        .business-main-content {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 20px;
-        }
-
-        /* Form Container */
-        .business-form-container {
-            background: white;
-            border-radius: 24px;
-            padding: 3rem;
-            margin: 2rem 0;
-            box-shadow: 0 20px 50px rgba(2, 104, 52, 0.15);
-            border: 2px solid #e9ecef;
-        }
-
-        /* Form Styling */
-        .form-label {
-            font-weight: 700;
-            color: #1a202c;
-            margin-bottom: 12px;
-            font-size: 1.2rem;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            letter-spacing: -0.3px;
-        }
-
-        .form-select, .form-control {
-            border: 3px solid var(--msunduzi-light-grey);
-            border-radius: 15px;
-            padding: 18px 24px;
-            font-size: 1.1rem;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            background-color: var(--msunduzi-white);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
-
-            .form-select:focus, .form-control:focus {
-                border-color: var(--msunduzi-dark-green);
-                box-shadow: 0 0 0 4px rgba(2, 104, 52, 0.2);
-                transform: translateY(-2px);
-                outline: none;
-            }
-
-        .form-text {
-            color: #6b7280;
-            font-size: 0.95rem;
-            margin-top: 8px;
-            padding-left: 36px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-            .form-text i {
-                color: var(--msunduzi-dark-green);
-            }
-
-        .text-danger {
-            color: var(--msunduzi-red) !important;
-            font-weight: 500;
-            padding-left: 36px;
-        }
-
-        /* Buttons */
-        .btn-success {
-            background: linear-gradient(135deg, var(--msunduzi-dark-green) 0%, #038343 100%);
-            border: none;
-            border-radius: 15px;
-            padding: 22px 50px;
-            font-size: 1.3rem;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-            text-transform: uppercase;
-            box-shadow: 0 8px 20px rgba(2, 104, 52, 0.3);
-        }
-
-            .btn-success:hover {
-                transform: translateY(-4px);
-                box-shadow: 0 15px 35px rgba(2, 104, 52, 0.4);
-                background: linear-gradient(135deg, #024d28 0%, var(--msunduzi-dark-green) 100%);
-            }
-
-            .btn-success:active {
-                transform: translateY(-1px);
-            }
-
-            .btn-success i {
-                font-size: 1.5rem;
-                margin-right: 15px;
-                animation: pulse 2s infinite;
-            }
-
-        @@keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-            }
-
-            50% {
-                transform: scale(1.1);
-            }
-        }
-
-        /* How It Works Section */
-        .process-steps {
-            margin-top: 4rem;
-            padding-top: 2rem;
-            border-top: 3px solid rgba(2, 104, 52, 0.1);
-        }
-
-            .process-steps h5 {
-                color: var(--msunduzi-dark-green);
-                font-weight: 800;
-                font-size: 1.8rem;
-                text-align: center;
-                margin-bottom: 2rem;
-            }
-
-        .step-card {
-            background: var(--msunduzi-white);
-            border-radius: 18px;
-            padding: 2.5rem 1.5rem;
-            text-align: center;
-            height: 100%;
-            border: 3px solid transparent;
-            transition: all 0.4s;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-            position: relative;
-            overflow: hidden;
-        }
-
-            .step-card:hover {
-                border-color: var(--msunduzi-yellow);
-                transform: translateY(-8px);
-                box-shadow: 0 20px 40px rgba(2, 104, 52, 0.15);
-            }
-
-            .step-card:before {
-                content: attr(data-step);
-                position: absolute;
-                top: 15px;
-                left: 15px;
-                width: 40px;
-                height: 40px;
-                background: var(--msunduzi-dark-green);
-                color: white;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-weight: 800;
-                font-size: 1.2rem;
-                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-            }
-
-            .step-card i {
-                font-size: 4rem;
-                margin-bottom: 1.5rem;
-                display: block;
-            }
-
-            .step-card:nth-child(1) i {
-                color: var(--msunduzi-blue);
-            }
-
-            .step-card:nth-child(2) i {
-                color: var(--msunduzi-dark-green);
-            }
-
-            .step-card:nth-child(3) i {
-                color: var(--msunduzi-orange);
-            }
-
-            .step-card h5 {
-                color: #2d3748;
-                font-weight: 700;
-                font-size: 1.4rem;
-                margin-bottom: 1rem;
-            }
-
-        /* Results Container */
-        .results-container {
-            margin: 2rem 0;
-        }
-
-        .idea-summary {
-            background: linear-gradient(135deg, rgba(2, 104, 52, 0.08) 0%, rgba(242, 185, 15, 0.08) 100%);
-            border-radius: 15px;
-            padding: 2rem;
-            border-left: 6px solid var(--msunduzi-yellow);
-            margin-bottom: 2.5rem;
-        }
-
-            .idea-summary h5 {
-                color: var(--msunduzi-dark-green);
-                font-weight: 700;
-                margin-bottom: 1rem;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-
-        /* BUSINESS GUIDANCE CONTENT - Matching CV/Education format */
-        .business-guidance-content {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            border: 2px solid #e9ecef;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.7;
-            margin: 2rem 0;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-        }
-
-        .analysis-section {
-            margin-bottom: 2.5rem;
-            padding-bottom: 1.5rem;
-            border-bottom: 2px solid #f0f0f0;
-        }
-
-            .analysis-section:last-child {
-                border-bottom: none;
-                margin-bottom: 0;
-            }
-
-            .analysis-section h4 {
-                color: var(--msunduzi-dark-green);
-                font-weight: 700;
-                margin-bottom: 1.5rem;
-                padding-bottom: 0.5rem;
-                border-bottom: 3px solid var(--msunduzi-yellow);
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                font-size: 1.3rem;
-            }
-
-            .analysis-section h5 {
-                color: var(--msunduzi-blue);
-                font-weight: 600;
-                margin: 1.5rem 0 1rem 0;
-                font-size: 1.1rem;
-            }
-
-            .analysis-section p {
-                margin: 1rem 0;
-                color: #4a5568;
-                line-height: 1.6;
-            }
-
-            .analysis-section ul,
-            .analysis-section ol {
-                padding-left: 1.5rem;
-                margin: 1rem 0;
-            }
-
-            .analysis-section li {
-                margin-bottom: 0.8rem;
-                color: #4a5568;
-                line-height: 1.5;
-            }
-
-            .analysis-section ul li {
-                list-style-type: none;
-                position: relative;
-                padding-left: 1.5rem;
-            }
-
-                .analysis-section ul li:before {
-                    content: "•";
-                    color: var(--msunduzi-dark-green);
-                    font-weight: bold;
-                    position: absolute;
-                    left: 0;
-                    font-size: 1.2rem;
-                }
-
-            .analysis-section ol {
-                counter-reset: item;
-            }
-
-                .analysis-section ol li {
-                    counter-increment: item;
-                    list-style-type: none;
-                    position: relative;
-                    padding-left: 2rem;
-                }
-
-                    .analysis-section ol li:before {
-                        content: counter(item) ".";
-                        position: absolute;
-                        left: 0;
-                        color: var(--msunduzi-dark-green);
-                        font-weight: bold;
-                    }
-
-            .analysis-section strong {
-                color: var(--msunduzi-dark-green);
-                font-weight: 700;
-            }
-
-        /* Action Panel */
-        .action-panel {
-            background: linear-gradient(135deg, rgba(2, 104, 52, 0.05) 0%, rgba(30, 95, 139, 0.05) 100%);
-            border-radius: 18px;
-            padding: 2.5rem;
-            margin-top: 3rem;
-            border: 2px solid rgba(2, 104, 52, 0.1);
-        }
-
-        .quick-actions-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-        }
-
-        .action-btn {
-            background: var(--msunduzi-white);
-            border: 2px solid rgba(2, 104, 52, 0.1);
-            border-radius: 15px;
-            padding: 1.5rem;
-            text-align: center;
-            text-decoration: none;
-            color: #2d3748;
-            transition: all 0.3s;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1rem;
-        }
-
-            .action-btn:hover {
-                border-color: var(--msunduzi-dark-green);
-                transform: translateY(-4px);
-                box-shadow: 0 10px 25px rgba(2, 104, 52, 0.15);
-                text-decoration: none;
-                color: var(--msunduzi-dark-green);
-            }
-
-            .action-btn i {
-                font-size: 2.5rem;
-            }
-
-            .action-btn:nth-child(1) i {
-                color: var(--msunduzi-blue);
-            }
-
-            .action-btn:nth-child(2) i {
-                color: var(--msunduzi-dark-green);
-            }
-
-            .action-btn:nth-child(3) i {
-                color: var(--msunduzi-purple);
-            }
-
-            .action-btn:nth-child(4) i {
-                color: var(--msunduzi-orange);
-            }
-
-        /* Privacy Footer */
-        .privacy-footer {
-            background: linear-gradient(to right, rgba(2, 104, 52, 0.08), rgba(242, 185, 15, 0.08));
-            border-top: 2px solid rgba(2, 104, 52, 0.1);
-            padding: 1.8rem 3rem;
-            margin-top: 2rem;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 2rem;
-            border-radius: 16px;
-        }
-
-            .privacy-footer .footer-item {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                padding: 0.5rem 1rem;
-                background: rgba(255, 255, 255, 0.7);
-                border-radius: 10px;
-            }
-
-                .privacy-footer .footer-item i {
-                    color: var(--msunduzi-dark-green);
-                    font-size: 1.2rem;
-                }
-
-        /* Alerts */
-        .alert-danger {
-            background: linear-gradient(135deg, rgba(217, 19, 21, 0.1) 0%, rgba(217, 19, 21, 0.05) 100%);
-            border: 2px solid var(--msunduzi-red);
-            border-left: 6px solid var(--msunduzi-red);
-            border-radius: 15px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        /* Responsive */
-        @@media (max-width: 768px) {
-            .business-hero-banner {
-                height: 180px;
-                padding: 0 20px;
-            }
-
-                .business-hero-banner h1 {
-                    font-size: 2.2rem;
-                }
-
-                .business-hero-banner p {
-                    font-size: 1.1rem;
-                }
-
-            .business-form-container {
-                padding: 1.5rem;
-            }
-
-            .form-select, .form-control {
-                padding: 15px 18px;
-            }
-
-            .btn-success {
-                width: 100%;
-                padding: 20px;
-            }
-
-            .quick-actions-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .privacy-footer {
-                flex-direction: column;
-                gap: 1rem;
-                padding: 1.5rem;
-            }
-
-            .business-guidance-content {
-                padding: 1.5rem;
-            }
-
-            .analysis-section h4 {
-                font-size: 1.2rem;
-            }
-        }
-    </style>
-</head>
 
 <!-- Hero Banner -->
 <div class="business-hero-banner">
@@ -594,11 +69,11 @@
                               class="form-control"
                               rows="5"
                               placeholder="Explain your business idea in detail. Include:
-            - What products/services you'll offer
-            - Target customers
-            - Location in Pietermaritzburg
-            - Your unique value proposition
-            - Any special requirements or challenges"
+                    - What products/services you'll offer
+                    - Target customers
+                    - Location in Pietermaritzburg
+                    - Your unique value proposition
+                    - Any special requirements or challenges"
                               required></textarea>
                     <div class="form-text">
                         <i class="bi bi-pencil"></i> The more detail you provide, the better our AI can assist you
@@ -674,6 +149,15 @@
                 @Html.Raw(Model.AiGuidance)
             </div>
 
+            <!-- AI disclaimer -->
+            <div class="alert alert-warning small d-flex align-items-start gap-2 mt-3" role="note">
+                <i class="bi bi-info-circle mt-1"></i>
+                <div>
+                    <strong>AI-generated guidance.</strong> It may be incomplete or out of date. Confirm requirements, fees and contact details
+                    on the official websites listed on this page before acting. Any phone numbers the AI wrote have been removed.
+                </div>
+            </div>
+
             <!-- Action Panel -->
             <div class="action-panel">
                 <h5 class="mb-4" style="color: var(--msunduzi-dark-green);">
@@ -694,18 +178,18 @@
                             <p class="small text-muted mb-0">Get another business guidance</p>
                         </div>
                     </a>
-                    <a href="https://www.mbaworldwide.co.za" target="_blank" class="action-btn">
+                    <a href="https://www.msunduzi.gov.za" target="_blank" rel="noopener" class="action-btn">
                         <i class="bi bi-building"></i>
                         <div>
-                            <h6 class="mb-1">Municipal Offices</h6>
-                            <p class="small text-muted mb-0">Visit for registration</p>
+                            <h6 class="mb-1">Msunduzi Municipality</h6>
+                            <p class="small text-muted mb-0">Business licensing and contact details</p>
                         </div>
                     </a>
-                    <a href="tel:0333922000" class="action-btn">
-                        <i class="bi bi-telephone"></i>
+                    <a href="https://www.cipc.co.za" target="_blank" rel="noopener" class="action-btn">
+                        <i class="bi bi-file-earmark-check"></i>
                         <div>
-                            <h6 class="mb-1">Call Support</h6>
-                            <p class="small text-muted mb-0">(033) 392 2000</p>
+                            <h6 class="mb-1">Register with CIPC</h6>
+                            <p class="small text-muted mb-0">Register your company online</p>
                         </div>
                     </a>
                 </div>
@@ -719,15 +203,15 @@
                 <div class="row small">
                     <div class="col-md-4">
                         <i class="bi bi-file-earmark-text me-1"></i>
-                        <strong>CIPC Registration:</strong> www.cipc.co.za
+                        <strong>CIPC Registration:</strong> <a href="https://www.cipc.co.za" target="_blank" rel="noopener">www.cipc.co.za</a>
                     </div>
                     <div class="col-md-4">
                         <i class="bi bi-cash-coin me-1"></i>
-                        <strong>Funding:</strong> SEDA, NYDA, DTI
+                        <strong>Funding:</strong> <a href="https://www.sefa.org.za" target="_blank" rel="noopener">SEFA</a>, <a href="https://www.nyda.gov.za" target="_blank" rel="noopener">NYDA</a>
                     </div>
                     <div class="col-md-4">
                         <i class="bi bi-shield-check me-1"></i>
-                        <strong>Tax:</strong> SARS Small Business
+                        <strong>Tax:</strong> <a href="https://www.sars.gov.za" target="_blank" rel="noopener">SARS</a>
                     </div>
                 </div>
             </div>
@@ -758,7 +242,7 @@
     // Auto-resize textarea
     const textarea = document.querySelector('textarea');
     if (textarea) {
-        textarea.addEventListener('input', function() {
+        textarea.addEventListener('input', function () {
             this.style.height = 'auto';
             this.style.height = (this.scrollHeight) + 'px';
         });
@@ -771,13 +255,13 @@
     }
 
     // Form submission with loading state
-    document.getElementById('businessForm')?.addEventListener('submit', function(e) {
+    document.getElementById('businessForm')?.addEventListener('submit', function (e) {
         const submitBtn = document.getElementById('submitBtn');
         if (submitBtn) {
             submitBtn.innerHTML = `
-                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                Generating Your Business Guidance...
-            `;
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    Generating Your Business Guidance...
+                `;
             submitBtn.disabled = true;
 
             // Add a small delay to show the loading state
@@ -788,38 +272,38 @@
     });
 
     @if (Model.HasGuidance)
-    {
+        {
             <text>
-            // Scroll to results when page loads
-            document.addEventListener('DOMContentLoaded', function() {
-                setTimeout(function() {
-                    document.querySelector('.results-container').scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }, 300);
-            });
+                // Scroll to results when page loads
+                document.addEventListener('DOMContentLoaded', function () {
+                    setTimeout(function () {
+                        document.querySelector('.results-container').scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }, 300);
+                });
 
             // Print enhancement
-            window.addEventListener('beforeprint', function() {
+            window.addEventListener('beforeprint', function () {
                 document.querySelector('.business-hero-banner').style.background = 'var(--msunduzi-dark-green)';
                 document.querySelector('.action-panel').style.display = 'none';
             });
 
-            window.addEventListener('afterprint', function() {
+            window.addEventListener('afterprint', function () {
                 document.querySelector('.action-panel').style.display = 'block';
             });
-            </text>
+        </text>
     }
 
-    // Business idea placeholder enhancement
-    textarea?.addEventListener('focus', function() {
-        if (this.value === '') {
-            this.placeholder = "Explain your business idea in detail. Include:\n• What products/services you'll offer\n• Target customers\n• Location in Pietermaritzburg\n• Your unique value proposition\n• Any special requirements or challenges";
-        }
-    });
+        // Business idea placeholder enhancement
+        textarea?.addEventListener('focus', function () {
+            if (this.value === '') {
+                this.placeholder = "Explain your business idea in detail. Include:\n• What products/services you'll offer\n• Target customers\n• Location in Pietermaritzburg\n• Your unique value proposition\n• Any special requirements or challenges";
+            }
+        });
 
-    textarea?.addEventListener('blur', function() {
+    textarea?.addEventListener('blur', function () {
         if (this.value === '') {
             this.placeholder = "Explain your business idea (e.g., 'I want to open a coffee shop in the CBD area targeting office workers...')";
         }

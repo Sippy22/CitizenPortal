@@ -59,8 +59,14 @@ namespace MsunduziCitizenPortal.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("UserId,FirstName,LastName,Email,Phone,Password,RoleId")] User user)
         {
+            ModelState.Remove("Role");
+            if (string.IsNullOrWhiteSpace(user.Password))
+                ModelState.AddModelError(nameof(MsunduziCitizenPortal.Models.User.Password), "Please enter a password.");
+
             if (ModelState.IsValid)
             {
+                // Never store the password itself, only a salted hash
+                user.Password = MsunduziCitizenPortal.Services.PasswordSecurity.Hash(user, user.Password!);
                 _context.Add(user);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -97,6 +103,13 @@ namespace MsunduziCitizenPortal.Areas.Admin.Controllers
             {
                 return NotFound();
             }
+
+            ModelState.Remove("Role");
+
+            // Blank password on the form = keep the current one; anything else is hashed
+            user.Password = string.IsNullOrWhiteSpace(user.Password)
+                ? await _context.Users.AsNoTracking().Where(u => u.UserId == user.UserId).Select(u => u.Password).FirstOrDefaultAsync()
+                : MsunduziCitizenPortal.Services.PasswordSecurity.Hash(user, user.Password);
 
             if (ModelState.IsValid)
             {

@@ -48,8 +48,16 @@ namespace MsunduziCitizenPortal.Areas.Admin.Controllers
         // GET: Admin/NewsUpdates/Create
         public IActionResult Create()
         {
-            ViewData["CreatedBy"] = new SelectList(_context.Users, "UserId", "UserId");
-            return View();
+            var now = DateTime.Now;
+            var currentUserId = HttpContext.Session.GetInt32("UserId");
+
+            LoadAuthors(currentUserId);
+            return View(new NewsUpdate
+            {
+                // Defaults: published now, posted by whoever is signed in
+                PublishedDate = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0),
+                CreatedBy = currentUserId
+            });
         }
 
         // POST: Admin/NewsUpdates/Create
@@ -59,13 +67,19 @@ namespace MsunduziCitizenPortal.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("NewsId,Title,Content,PublishedDate,CreatedBy")] NewsUpdate newsUpdate)
         {
+            if (string.IsNullOrWhiteSpace(newsUpdate.Title))
+                ModelState.AddModelError(nameof(NewsUpdate.Title), "Please enter a title.");
+            if (string.IsNullOrWhiteSpace(newsUpdate.Content))
+                ModelState.AddModelError(nameof(NewsUpdate.Content), "Please write the announcement.");
+            newsUpdate.PublishedDate ??= DateTime.Now;
+
             if (ModelState.IsValid)
             {
                 _context.Add(newsUpdate);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["CreatedBy"] = new SelectList(_context.Users, "UserId", "UserId", newsUpdate.CreatedBy);
+            LoadAuthors(newsUpdate.CreatedBy);
             return View(newsUpdate);
         }
 
@@ -154,6 +168,23 @@ namespace MsunduziCitizenPortal.Areas.Admin.Controllers
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
+        }
+
+        // Fills the "Posted by" list with readable names instead of user numbers.
+        private void LoadAuthors(int? selectedUserId)
+        {
+            var authors = _context.Users
+                .AsNoTracking()
+                .ToList()
+                .OrderBy(u => u.FirstName).ThenBy(u => u.LastName)
+                .Select(u => new
+                {
+                    u.UserId,
+                    Name = $"{u.FirstName} {u.LastName}".Trim() + (string.IsNullOrWhiteSpace(u.Email) ? "" : $" ({u.Email})")
+                })
+                .ToList();
+
+            ViewData["CreatedBy"] = new SelectList(authors, "UserId", "Name", selectedUserId);
         }
 
         private bool NewsUpdateExists(int id)

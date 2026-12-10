@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using MsunduziCitizenPortal.Filters;
 using MsunduziCitizenPortal.Models;
 
 namespace MsunduziCitizenPortal.Controllers
@@ -19,12 +20,14 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: Departments
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Index()
         {
             return View(await _context.Departments.ToListAsync());
         }
 
         // GET: Departments/Details/5
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -43,6 +46,7 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: Departments/Create
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public IActionResult Create()
         {
             return View();
@@ -53,6 +57,7 @@ namespace MsunduziCitizenPortal.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Create([Bind("DepartmentId,DepartmentName")] Department department)
         {
             if (ModelState.IsValid)
@@ -65,6 +70,7 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: Departments/Edit/5
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -85,6 +91,7 @@ namespace MsunduziCitizenPortal.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Edit(int id, [Bind("DepartmentId,DepartmentName")] Department department)
         {
             if (id != department.DepartmentId)
@@ -116,6 +123,7 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: Departments/Delete/5
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -136,6 +144,7 @@ namespace MsunduziCitizenPortal.Controllers
         // POST: Departments/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var department = await _context.Departments.FindAsync(id);

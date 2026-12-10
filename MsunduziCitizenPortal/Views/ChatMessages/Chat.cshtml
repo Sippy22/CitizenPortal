@@ -1,104 +1,12 @@
 ﻿@model MsunduziCitizenPortal.ViewModel.AIassistanceViewModel
 @{
     ViewData["Title"] = "Msunduzi AI Assistant";
+    ViewData["PageClass"] = "page-chat";
 }
 <!DOCTYPE html>
 <html>
 <head>
     <title>Msunduzi AI Assistant</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #f7f7f7;
-            padding: 0;
-            margin: 0;
-        }
-
-        .wrapper {
-            width: 60%;
-            margin: 40px auto;
-        }
-
-        .header {
-            background: #0c5f2e;
-            padding: 20px;
-            color: white;
-            font-size: 22px;
-            border-radius: 10px 10px 0 0;
-        }
-
-        .sub {
-            font-size: 14px;
-            color: #d5e8d5;
-        }
-
-        .chat-box {
-            background: #fff;
-            padding: 20px;
-            border-radius: 0 0 10px 10px;
-            box-shadow: 0px 0px 5px #ccc;
-            min-height: 400px;
-        }
-
-        .quick-actions button {
-            background: #fff;
-            border: 1px solid #ccc;
-            border-radius: 30px;
-            padding: 8px 15px;
-            margin: 5px 8px 15px 0;
-            cursor: pointer;
-        }
-
-        .message {
-            padding: 10px;
-            max-width: 70%;
-            margin: 10px 0;
-            border-radius: 10px;
-            line-height: 1.4;
-        }
-
-        .user {
-            background: #d8f8d8;
-            margin-left: auto;
-            text-align: right;
-        }
-
-        .bot {
-            background: #eeeeee;
-            margin-right: auto;
-        }
-
-        .input-area {
-            display: flex;
-            margin-top: 15px;
-        }
-
-        #inputBox {
-            width: 85%;
-            padding: 12px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-        }
-
-        #sendBtn {
-            width: 15%;
-            margin-left: 10px;
-            background: #0c5f2e;
-            border: none;
-            color: white;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .error {
-            color: red;
-            padding: 10px;
-            background: #ffe6e6;
-            border-radius: 5px;
-            margin: 10px 0;
-        }
-    </style>
 </head>
 <body>
     <div class="wrapper">

@@ -12,10 +12,11 @@ namespace MsunduziCitizenPortal.Controllers
     {
         private readonly MsunduziCitizenPortalContext _context;
         private readonly ILogger<BusinessGuidanceController> _logger;
-        
-        private static readonly string ApiKey = "AIzaSyBnvAI5kCf3RIx4NoPzPP_rv6rYxFcoDOw";
-        private static readonly string ApiUrl = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key={ApiKey}";
-                             
+
+        // Set from configuration ("Gemini:ApiKey") at startup; see Services/GeminiSettings.cs
+        private static string ApiKey => MsunduziCitizenPortal.Services.GeminiSettings.ApiKey;
+        private static string ApiUrl => MsunduziCitizenPortal.Services.GeminiSettings.Endpoint;
+
 
         // Predefined business categories for Msunduzi
         private readonly List<BusinessCategory> _businessCategories = new()
@@ -37,7 +38,7 @@ namespace MsunduziCitizenPortal.Controllers
             _context = context;
             _logger = logger;
         }
-         
+
         // GET: /BusinessGuidance
         public IActionResult Index()
         {
@@ -132,7 +133,8 @@ namespace MsunduziCitizenPortal.Controllers
         {
             var prompt = new StringBuilder();
 
-            prompt.AppendLine("You are a business consultant for Msunduzi Municipality in South Africa.");
+            prompt.AppendLine("You give general guidance to people starting a small business in Pietermaritzburg (Msunduzi), South Africa.");
+            prompt.AppendLine(MsunduziCitizenPortal.Services.AiOutputSafety.PromptRules);
             prompt.AppendLine("Provide practical, actionable guidance for starting a business in this category.");
 
             prompt.AppendLine("\n=== BUSINESS DETAILS ===");
@@ -167,9 +169,7 @@ namespace MsunduziCitizenPortal.Controllers
             prompt.AppendLine("   • [Local business resources]");
             prompt.AppendLine("");
             prompt.AppendLine("7. **Important Contacts**:");
-            prompt.AppendLine("   • CIPC: www.cipc.co.za");
-            prompt.AppendLine("   • SARS: www.sars.gov.za");
-            prompt.AppendLine("   • Msunduzi Municipality: (033) 392 2000");
+            prompt.AppendLine("   • [Organisations to contact, by name and official website only. No phone numbers or addresses.]");
 
             prompt.AppendLine("\nMake guidance specific to Msunduzi Municipality and practical for small businesses.");
             prompt.AppendLine("Use bullet points (•) for lists and **bold** for important terms.");
@@ -364,14 +364,7 @@ namespace MsunduziCitizenPortal.Controllers
             return formatted.ToString();
         }
 
-        private string FormatBoldText(string text)
-        {
-            // Handle **bold** text
-            return Regex.Replace(
-                text,
-                @"\*\*(.*?)\*\*",
-                "<strong>$1</strong>"
-            );
-        }
+        // Every line of AI text goes through here: phone numbers removed, HTML escaped, **bold** kept.
+        private string FormatBoldText(string text) => MsunduziCitizenPortal.Services.AiOutputSafety.ToSafeHtml(text);
     }
 }

@@ -5,6 +5,9 @@ using MsunduziCitizenPortal.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Gemini API key comes from configuration (User Secrets in development), never from source code
+GeminiSettings.ApiKey = builder.Configuration["Gemini:ApiKey"] ?? string.Empty;
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 

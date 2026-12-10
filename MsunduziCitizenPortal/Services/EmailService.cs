@@ -14,9 +14,6 @@ using MimeKit;
 using MimeKit.Utils;
 using MsunduziCitizenPortal.Interfaces;
 using MsunduziCitizenPortal.Models;
-using Newtonsoft.Json.Linq;
-using Stripe;
-using Stripe.Climate;
 using System;
 using System.IO;
 using System.Net.Mail;
@@ -143,7 +140,7 @@ namespace MsunduziCitizenPortal.Services
 
             // Construct email message
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress("Sippies Herbal Tea Blends", SenderEmail));
+            message.From.Add(new MailboxAddress("Msunduzi Citizen Portal", SenderEmail));
             message.To.Add(new MailboxAddress(name, recipientEmail));
             message.Subject = " Refund Request";
 
@@ -172,7 +169,7 @@ namespace MsunduziCitizenPortal.Services
 
             // Construct email message
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress("Sippies Herbal Tea Blends", SenderEmail));
+            message.From.Add(new MailboxAddress("Msunduzi Citizen Portal", SenderEmail));
             message.To.Add(new MailboxAddress(name, recipientEmail));
             message.Subject = "Sign up confirmation";
 
@@ -285,7 +282,7 @@ namespace MsunduziCitizenPortal.Services
 
             // Construct email message
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress("Sippies Herbal Tea Blends", SenderEmail));
+            message.From.Add(new MailboxAddress("Msunduzi Citizen Portal", SenderEmail));
             message.To.Add(new MailboxAddress(name, recipientEmail));
             message.Subject = "We'd Love Your Feedback!";
 
@@ -326,7 +323,7 @@ namespace MsunduziCitizenPortal.Services
 
           // Construct email message
           var message = new MimeMessage();
-              message.From.Add(new MailboxAddress("Sippies Herbal Tea Blends", SenderEmail));
+              message.From.Add(new MailboxAddress("Msunduzi Citizen Portal", SenderEmail));
               message.To.Add(new MailboxAddress(userName, recipientEmail));
               message.Subject = "We'd Love Your Feedback!";
 
@@ -367,7 +364,7 @@ namespace MsunduziCitizenPortal.Services
                     .Replace("{{ReviewLink}}", reviewLink);
 
                 var message = new MimeMessage();
-                message.From.Add(new MailboxAddress("Sippies Herbal Tea Blends", SenderEmail));
+                message.From.Add(new MailboxAddress("Msunduzi Citizen Portal", SenderEmail));
                 message.To.Add(new MailboxAddress(userName, recipientEmail));  // Will show "Admin" in email client
                 message.Subject = "New Review Submitted - Requires Approval";
 
@@ -429,7 +426,7 @@ namespace MsunduziCitizenPortal.Services
 
             // Construct email message
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress("Sippies Herbal Tea Blends", SenderEmail));
+            message.From.Add(new MailboxAddress("Msunduzi Citizen Portal", SenderEmail));
             message.To.Add(new MailboxAddress(name, recipientEmail));
             message.Subject = "Thank you for your review !";
 
@@ -563,7 +560,7 @@ namespace MsunduziCitizenPortal.Services
 
                 // Construct email message
                 var message = new MimeMessage();
-                message.From.Add(new MailboxAddress("Herbal Tea Blends", SenderEmail));
+                message.From.Add(new MailboxAddress("Msunduzi Citizen Portal", SenderEmail));
                 message.To.Add(new MailboxAddress("", email));
                 message.Subject = subject;
 

@@ -1,84 +1,54 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MsunduziCitizenPortal.Models;
+using MsunduziCitizenPortal.ViewModel;
 
 namespace MsunduziCitizenPortal.Areas.Employer.Controllers
 {
     [Area("Employer")]
     public class Home2Controller : Controller
     {
-        // GET: HomeController
-        public ActionResult Index()
+        private readonly MsunduziCitizenPortalContext _context;
+
+        public Home2Controller(MsunduziCitizenPortalContext context)
         {
-            return View();
+            _context = context;
         }
 
-        // GET: HomeController/Details/5
-        public ActionResult Details(int id)
+        // GET: Employer  (the employer dashboard)
+        public async Task<IActionResult> Index()
         {
-            return View();
-        }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var inAWeek = today.AddDays(7);
+            var lastWeek = DateTime.Now.AddDays(-7);
 
-        // GET: HomeController/Create
-        public ActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: HomeController/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
-        {
-            try
+            var model = new EmployerDashboardViewModel
             {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
+                ActiveJobs = await _context.Jobs.CountAsync(j => j.IsActive && (j.ClosingDate == null || j.ClosingDate >= today)),
+                ClosingThisWeek = await _context.Jobs.CountAsync(j => j.IsActive && j.ClosingDate >= today && j.ClosingDate <= inAWeek),
+                TotalApplications = await _context.Applications.CountAsync(),
+                NewApplications = await _context.Applications.CountAsync(a => a.SubmittedDate >= lastWeek),
+                Departments = await _context.Departments.CountAsync(),
+                Employers = await _context.Employers.CountAsync(),
 
-        // GET: HomeController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
+                RecentJobs = await _context.Jobs
+                    .OrderByDescending(j => j.PostedDate)
+                    .ThenByDescending(j => j.JobId)
+                    .Take(8)
+                    .Select(j => new EmployerJobRow
+                    {
+                        JobId = j.JobId,
+                        Title = j.Title,
+                        Department = j.Department != null ? j.Department.DepartmentName : "",
+                        Location = j.Location,
+                        Applications = j.Applications.Count,
+                        ClosingDate = j.ClosingDate,
+                        IsActive = j.IsActive
+                    })
+                    .ToListAsync()
+            };
 
-        // POST: HomeController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: HomeController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: HomeController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
+            return View(model);
         }
     }
 }

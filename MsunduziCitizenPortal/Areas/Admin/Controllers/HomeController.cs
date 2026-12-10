@@ -1,84 +1,67 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MsunduziCitizenPortal.Models;
+using MsunduziCitizenPortal.ViewModel;
 
 namespace MsunduziCitizenPortal.Areas.Admin.Controllers
 {
     [Area("Admin")]
     public class HomeController : Controller
     {
-        // GET: HomeController
-        public ActionResult Index()
+        private static readonly string[] ClosedStatuses = { "Resolved", "Closed" };
+
+        private readonly MsunduziCitizenPortalContext _context;
+
+        public HomeController(MsunduziCitizenPortalContext context)
         {
-            return View();
+            _context = context;
         }
 
-        // GET: HomeController/Details/5
-        public ActionResult Details(int id)
+        // GET: Admin  (the admin dashboard)
+        public async Task<IActionResult> Index()
         {
-            return View();
-        }
+            var since = DateTime.Now.AddDays(-30);
 
-        // GET: HomeController/Create
-        public ActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: HomeController/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
-        {
-            try
+            var model = new AdminDashboardViewModel
             {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
+                TotalIssues = await _context.Issues.CountAsync(),
+                OpenIssues = await _context.Issues.CountAsync(i => i.Status == null || !ClosedStatuses.Contains(i.Status)),
+                RegisteredUsers = await _context.Users.CountAsync(),
+                ActiveJobs = await _context.Jobs.CountAsync(j => j.IsActive),
+                NewsPosts = await _context.NewsUpdates.CountAsync(),
+                ActiveAlerts = await _context.Alerts.CountAsync(a => a.IsActive == true),
+                MessagesLast30Days = await _context.ContactMessages.CountAsync(m => m.DateSent >= since),
 
-        // GET: HomeController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
+                // Only the columns the dashboard needs, so issue photos aren't loaded
+                RecentIssues = await _context.Issues
+                    .OrderByDescending(i => i.DateReported)
+                    .ThenByDescending(i => i.IssueId)
+                    .Take(6)
+                    .Select(i => new RecentIssue
+                    {
+                        IssueId = i.IssueId,
+                        Title = i.Title ?? "(no title)",
+                        Category = i.Category.CategoryName ?? "",
+                        Location = i.Location ?? "",
+                        Status = i.Status ?? "Pending",
+                        DateReported = i.DateReported
+                    })
+                    .ToListAsync(),
 
-        // POST: HomeController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
+                RecentNews = await _context.NewsUpdates
+                    .OrderByDescending(n => n.PublishedDate)
+                    .ThenByDescending(n => n.NewsId)
+                    .Take(5)
+                    .Select(n => new RecentNews
+                    {
+                        NewsId = n.NewsId,
+                        Title = n.Title ?? "(no title)",
+                        PublishedDate = n.PublishedDate
+                    })
+                    .ToListAsync()
+            };
 
-        // GET: HomeController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: HomeController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
+            return View(model);
         }
     }
 }

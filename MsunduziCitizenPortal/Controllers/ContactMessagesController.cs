@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using MsunduziCitizenPortal.Filters;
 using MsunduziCitizenPortal.Models;
 
 namespace MsunduziCitizenPortal.Controllers
@@ -19,12 +20,14 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: ContactMessages
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Index()
         {
             return View(await _context.ContactMessages.ToListAsync());
         }
 
         // GET: ContactMessages/Details/5
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -55,16 +58,20 @@ namespace MsunduziCitizenPortal.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("MessageId,FullName,Email,Subject,MessageBody,DateSent")] ContactMessage contactMessage)
         {
+            contactMessage.DateSent ??= DateTime.Now;
+
             if (ModelState.IsValid)
             {
                 _context.Add(contactMessage);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                TempData["SuccessMessage"] = "Thank you! Your message has been sent.";
+                return RedirectToAction(nameof(Create));
             }
             return View(contactMessage);
         }
 
         // GET: ContactMessages/Edit/5
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -85,6 +92,7 @@ namespace MsunduziCitizenPortal.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Edit(int id, [Bind("MessageId,FullName,Email,Subject,MessageBody,DateSent")] ContactMessage contactMessage)
         {
             if (id != contactMessage.MessageId)
@@ -116,6 +124,7 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: ContactMessages/Delete/5
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -136,6 +145,7 @@ namespace MsunduziCitizenPortal.Controllers
         // POST: ContactMessages/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var contactMessage = await _context.ContactMessages.FindAsync(id);

@@ -1,44 +1,73 @@
 ﻿@model MsunduziCitizenPortal.Models.NewsUpdate
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Post a News Update";
+    ViewData["PageClass"] = "page-news-form";
 }
 
-<h1>Create</h1>
+<div class="news-form-wrapper">
+    <div class="news-form-header">
+        <h1><i class="bi bi-megaphone"></i> Post a News Update</h1>
+        <p>Share an official announcement with residents. It appears on the Community News page, where AI writes a short summary of it.</p>
+    </div>
 
-<h4>NewsUpdate</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
-                <input asp-for="Title" class="form-control" />
-                <span asp-validation-for="Title" class="text-danger"></span>
+    <div class="news-form-card">
+        <form asp-action="Create" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="form-field">
+                <label asp-for="Title" class="form-label">Title <span class="required">*</span></label>
+                <input asp-for="Title" class="form-control" maxlength="200"
+                       placeholder="e.g. Water supply interruption in Scottsville on Saturday" />
+                <span asp-validation-for="Title" class="field-error"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Content" class="control-label"></label>
-                <input asp-for="Content" class="form-control" />
-                <span asp-validation-for="Content" class="text-danger"></span>
+
+            <div class="form-field">
+                <label asp-for="Content" class="form-label">Announcement <span class="required">*</span></label>
+                <textarea asp-for="Content" class="form-control" rows="8"
+                          placeholder="What is happening, where, when, and what residents should do."></textarea>
+                <div class="field-hint">
+                    <span>Include dates, times and places. The AI summary can only use facts written here.</span>
+                    <span id="contentCount">0 characters</span>
+                </div>
+                <span asp-validation-for="Content" class="field-error"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="PublishedDate" class="control-label"></label>
-                <input asp-for="PublishedDate" class="form-control" />
-                <span asp-validation-for="PublishedDate" class="text-danger"></span>
+
+            <div class="form-row-2">
+                <div class="form-field">
+                    <label asp-for="PublishedDate" class="form-label">Publish date</label>
+                    <input asp-for="PublishedDate" class="form-control" type="datetime-local" />
+                    <span asp-validation-for="PublishedDate" class="field-error"></span>
+                </div>
+
+                <div class="form-field">
+                    <label asp-for="CreatedBy" class="form-label">Posted by</label>
+                    <select asp-for="CreatedBy" class="form-select" asp-items="ViewBag.CreatedBy">
+                        <option value="">Select a user</option>
+                    </select>
+                    <span asp-validation-for="CreatedBy" class="field-error"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="CreatedBy" class="control-label"></label>
-                <select asp-for="CreatedBy" class ="form-control" asp-items="ViewBag.CreatedBy"></select>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+
+            <div class="form-actions">
+                <a asp-action="Index" class="btn-cancel">
+                    <i class="bi bi-arrow-left"></i> Back to list
+                </a>
+                <button type="submit" class="btn-publish">
+                    <i class="bi bi-send"></i> Publish update
+                </button>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
+@section Scripts {
+    <script>
+        // Live character count for the announcement
+        const content = document.getElementById('Content');
+        const counter = document.getElementById('contentCount');
+        const updateCount = () => counter.textContent = `${content.value.length} characters`;
+        content.addEventListener('input', updateCount);
+        updateCount();
+    </script>
+}

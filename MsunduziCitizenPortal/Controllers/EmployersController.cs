@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using MsunduziCitizenPortal.Filters;
 using MsunduziCitizenPortal.Models;
 
 namespace MsunduziCitizenPortal.Controllers
@@ -19,12 +20,14 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: Employers
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Index()
         {
             return View(await _context.Employers.ToListAsync());
         }
 
         // GET: Employers/Details/5
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -59,12 +62,14 @@ namespace MsunduziCitizenPortal.Controllers
             {
                 _context.Add(employer);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                TempData["SuccessMessage"] = $"Thank you, {employer.EmployerName} has been registered as an employer.";
+                return RedirectToAction("Index", "Home");
             }
             return View(employer);
         }
 
         // GET: Employers/Edit/5
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -85,6 +90,7 @@ namespace MsunduziCitizenPortal.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Edit(int id, [Bind("EmployerId,EmployerName,ContactEmail,Website")] Employer employer)
         {
             if (id != employer.EmployerId)
@@ -116,6 +122,7 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: Employers/Delete/5
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -136,6 +143,7 @@ namespace MsunduziCitizenPortal.Controllers
         // POST: Employers/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var employer = await _context.Employers.FindAsync(id);

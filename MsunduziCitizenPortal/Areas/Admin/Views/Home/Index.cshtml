@@ -1,7 +1,148 @@
-﻿
+﻿@model MsunduziCitizenPortal.ViewModel.AdminDashboardViewModel
+
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Admin Dashboard";
+    ViewData["PageClass"] = "page-admin-dashboard";
 }
 
-<h1>This is the administrators home controller</h1>
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Overview of CommuLink activity on @DateTime.Now.ToString("dddd, dd MMMM yyyy")</p>
+        </div>
+        <a asp-controller="NewsUpdates" asp-action="Create" class="btn-brand">
+            <i class="bi bi-megaphone"></i> Post news update
+        </a>
+    </div>
 
+    <!-- Key numbers -->
+    <div class="stat-grid">
+        <a asp-controller="Issues" asp-action="Index" class="stat-card highlight">
+            <i class="bi bi-exclamation-diamond"></i>
+            <div>
+                <span class="stat-value">@Model.OpenIssues</span>
+                <span class="stat-label">Open issues</span>
+                <span class="stat-note">@Model.TotalIssues reported in total</span>
+            </div>
+        </a>
+        <a asp-controller="Users" asp-action="Index" class="stat-card">
+            <i class="bi bi-people"></i>
+            <div>
+                <span class="stat-value">@Model.RegisteredUsers</span>
+                <span class="stat-label">Registered users</span>
+            </div>
+        </a>
+        <a asp-controller="Jobs" asp-action="Index" class="stat-card">
+            <i class="bi bi-briefcase"></i>
+            <div>
+                <span class="stat-value">@Model.ActiveJobs</span>
+                <span class="stat-label">Active job posts</span>
+            </div>
+        </a>
+        <a asp-controller="NewsUpdates" asp-action="Index" class="stat-card">
+            <i class="bi bi-newspaper"></i>
+            <div>
+                <span class="stat-value">@Model.NewsPosts</span>
+                <span class="stat-label">News posts</span>
+            </div>
+        </a>
+        <a asp-controller="Alerts" asp-action="Index" class="stat-card">
+            <i class="bi bi-bell"></i>
+            <div>
+                <span class="stat-value">@Model.ActiveAlerts</span>
+                <span class="stat-label">Active alerts</span>
+            </div>
+        </a>
+        <a asp-controller="ContactMessages" asp-action="Index" class="stat-card">
+            <i class="bi bi-envelope"></i>
+            <div>
+                <span class="stat-value">@Model.MessagesLast30Days</span>
+                <span class="stat-label">Messages</span>
+                <span class="stat-note">in the last 30 days</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="panel-grid">
+        <!-- Latest reported issues -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2><i class="bi bi-exclamation-diamond"></i> Latest reported issues</h2>
+                <a asp-controller="Issues" asp-action="Index">View all</a>
+            </div>
+            @if (Model.RecentIssues.Any())
+            {
+                <table class="table dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Issue</th>
+                            <th>Category</th>
+                            <th>Reported</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var issue in Model.RecentIssues)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Issues" asp-action="Details" asp-route-id="@issue.IssueId" class="issue-title">@issue.Title</a>
+                                    @if (!string.IsNullOrWhiteSpace(issue.Location))
+                                    {
+                                        <span class="issue-location"><i class="bi bi-geo-alt"></i> @issue.Location</span>
+                                    }
+                                </td>
+                                <td>@issue.Category</td>
+                                <td class="nowrap">@(issue.DateReported?.ToString("dd MMM yyyy") ?? "")</td>
+                                <td><span class="status-pill @issue.StatusClass">@issue.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="empty">No issues have been reported yet.</p>
+            }
+        </section>
+
+        <!-- Quick actions and latest news -->
+        <div class="side-column">
+            <section class="panel">
+                <div class="panel-header">
+                    <h2><i class="bi bi-lightning-charge"></i> Quick actions</h2>
+                </div>
+                <div class="quick-actions">
+                    <a asp-controller="NewsUpdates" asp-action="Create"><i class="bi bi-megaphone"></i> Post news</a>
+                    <a asp-controller="Alerts" asp-action="Create"><i class="bi bi-bell"></i> Create alert</a>
+                    <a asp-controller="Jobs" asp-action="Create"><i class="bi bi-briefcase"></i> Add job</a>
+                    <a asp-controller="IssueCategories" asp-action="Index"><i class="bi bi-tags"></i> Issue categories</a>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <h2><i class="bi bi-newspaper"></i> Latest news</h2>
+                    <a asp-controller="NewsUpdates" asp-action="Index">View all</a>
+                </div>
+                @if (Model.RecentNews.Any())
+                {
+                    <ul class="news-list">
+                        @foreach (var news in Model.RecentNews)
+                        {
+                            <li>
+                                <a asp-controller="NewsUpdates" asp-action="Details" asp-route-id="@news.NewsId">@news.Title</a>
+                                <span>@(news.PublishedDate?.ToString("dd MMM yyyy") ?? "")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="empty">No news posted yet. <a asp-controller="NewsUpdates" asp-action="Create">Post the first update</a>.</p>
+                }
+            </section>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Net;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using MsunduziCitizenPortal.Models;
@@ -14,8 +15,9 @@ namespace MsunduziCitizenPortal.Controllers
         private readonly MsunduziCitizenPortalContext _context;
         private readonly ILogger<EducationalGuidanceController> _logger;
 
-        private static readonly string ApiKey = "AIzaSyBnvAI5kCf3RIx4NoPzPP_rv6rYxFcoDOw";
-        private static readonly string ApiUrl = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key={ApiKey}";
+        // Set from configuration ("Gemini:ApiKey") at startup; see Services/GeminiSettings.cs
+        private static string ApiKey => MsunduziCitizenPortal.Services.GeminiSettings.ApiKey;
+        private static string ApiUrl => MsunduziCitizenPortal.Services.GeminiSettings.Endpoint;
 
         // Pietermaritzburg areas for location selection
         private readonly List<string> _pmbAreas = new()
@@ -128,7 +130,7 @@ namespace MsunduziCitizenPortal.Controllers
                 model.GradeOptions = GetGradeOptions();
                 model.MatricResultOptions = GetMatricResultOptions();
                 model.LocationOptions = GetLocationOptions();
-            //    model.HasRecommendations = true;
+                //    model.HasRecommendations = true;
 
                 return View("Index", model);
             }
@@ -217,57 +219,36 @@ namespace MsunduziCitizenPortal.Controllers
             return institutions;
         }
 
+        // Shown only when no institutions have been added to the database.
+        // Names and official websites only: contact numbers and addresses change, so people
+        // are sent to each institution's own website for current details.
         private List<EducationalInstitution> GetDefaultPmbInstitutions()
         {
             return new List<EducationalInstitution>
             {
                 new EducationalInstitution
                 {
-                    Name = "University of KwaZulu-Natal (UKZN)",
-                    Type = "University",
+                    Name = "University of KwaZulu-Natal (UKZN), Pietermaritzburg campus",
+                    Type = "Public university",
                     Location = "Pietermaritzburg",
-                    Address = "University Road, Scottsville",
-                    ContactNumber = "(033) 260 6111",
-                    Website = "https://www.ukzn.ac.za",
-                    Programs = "Undergraduate degrees, Postgraduate studies, Research programs"
+                    Website = "https://ukzn.ac.za",
+                    Programs = "Undergraduate and postgraduate degrees"
                 },
                 new EducationalInstitution
                 {
-                    Name = "Msunduzi FET College",
-                    Type = "FET College",
-                    Location = "Pietermaritzburg CBD",
-                    Address = "Corner Church & Longmarket Streets",
-                    ContactNumber = "(033) 394 1160",
-                    Website = "https://www.msunduzifet.edu.za",
-                    Programs = "NATED courses, NCV programs, Skills training"
+                    Name = "uMgungundlovu TVET College",
+                    Type = "Public TVET college",
+                    Location = "Pietermaritzburg (several campuses)",
+                    Website = "https://www.utvet.co.za",
+                    Programs = "NC(V), NATED (N1-N6), apprenticeships and learnerships"
                 },
                 new EducationalInstitution
                 {
-                    Name = "Pietermaritzburg Adult Learning Centre",
-                    Type = "Adult Education",
-                    Location = "Northdale",
-                    Address = "1 Mafukuzela Street, Northdale",
-                    ContactNumber = "(033) 387 9940",
-                    Programs = "Adult Matric, ABET levels, Basic literacy"
-                },
-                new EducationalInstitution
-                {
-                    Name = "Eduvos (formerly Pearson Institute)",
-                    Type = "Private College",
-                    Location = "Pietermaritzburg",
-                    Address = "145 Alexandra Road",
-                    ContactNumber = "0861 000 467",
-                    Website = "https://www.eduvos.com",
-                    Programs = "Business, IT, Law, Psychology degrees"
-                },
-                new EducationalInstitution
-                {
-                    Name = "Pietermaritzburg Technical College",
-                    Type = "Technical College",
-                    Location = "Scottsville",
-                    Address = "35 Golf Road, Scottsville",
-                    ContactNumber = "(033) 386 9320",
-                    Programs = "Engineering, Electrical, Mechanical trades"
+                    Name = "The IIE's Varsity College Pietermaritzburg",
+                    Type = "Private higher education",
+                    Location = "Scottsville, Pietermaritzburg",
+                    Website = "https://www.varsitycollege.co.za/pietermaritzburg",
+                    Programs = "Higher certificates, diplomas and degrees"
                 }
             };
         }
@@ -280,21 +261,21 @@ namespace MsunduziCitizenPortal.Controllers
             foreach (var institution in institutions.Take(5)) // Show top 5
             {
                 display.AppendLine("<div class='institution-card mb-3 p-3 border rounded'>");
-                display.AppendLine($"<h5 class='text-dark-green mb-2'><i class='bi bi-building me-2'></i>{institution.Name}</h5>");
-                display.AppendLine($"<p class='mb-1'><strong>Type:</strong> {institution.Type}</p>");
-                display.AppendLine($"<p class='mb-1'><strong>Location:</strong> {institution.Location}</p>");
+                display.AppendLine($"<h5 class='text-dark-green mb-2'><i class='bi bi-building me-2'></i>{WebUtility.HtmlEncode(institution.Name)}</h5>");
+                display.AppendLine($"<p class='mb-1'><strong>Type:</strong> {WebUtility.HtmlEncode(institution.Type)}</p>");
+                display.AppendLine($"<p class='mb-1'><strong>Location:</strong> {WebUtility.HtmlEncode(institution.Location)}</p>");
 
                 if (!string.IsNullOrEmpty(institution.Address))
-                    display.AppendLine($"<p class='mb-1'><strong>Address:</strong> {institution.Address}</p>");
+                    display.AppendLine($"<p class='mb-1'><strong>Address:</strong> {WebUtility.HtmlEncode(institution.Address)}</p>");
 
                 if (!string.IsNullOrEmpty(institution.ContactNumber))
-                    display.AppendLine($"<p class='mb-1'><strong>Contact:</strong> {institution.ContactNumber}</p>");
+                    display.AppendLine($"<p class='mb-1'><strong>Contact:</strong> {WebUtility.HtmlEncode(institution.ContactNumber)}</p>");
 
                 if (!string.IsNullOrEmpty(institution.Website))
-                    display.AppendLine($"<p class='mb-1'><strong>Website:</strong> <a href='{institution.Website}' target='_blank'>{institution.Website}</a></p>");
+                    display.AppendLine($"<p class='mb-1'><strong>Website:</strong> <a href='{WebUtility.HtmlEncode(institution.Website)}' target='_blank' rel='noopener'>{WebUtility.HtmlEncode(institution.Website)}</a></p>");
 
                 if (!string.IsNullOrEmpty(institution.Programs))
-                    display.AppendLine($"<p class='mb-0'><strong>Programs:</strong> {institution.Programs}</p>");
+                    display.AppendLine($"<p class='mb-0'><strong>Programs:</strong> {WebUtility.HtmlEncode(institution.Programs)}</p>");
 
                 display.AppendLine("</div>");
             }
@@ -313,7 +294,8 @@ namespace MsunduziCitizenPortal.Controllers
         {
             var prompt = new StringBuilder();
 
-            prompt.AppendLine("You are an educational guidance counselor for Msunduzi Municipality in Pietermaritzburg, South Africa.");
+            prompt.AppendLine("You give general study and career guidance to people living in Pietermaritzburg (Msunduzi), South Africa.");
+            prompt.AppendLine(MsunduziCitizenPortal.Services.AiOutputSafety.PromptRules);
             prompt.AppendLine("Provide personalized educational pathway recommendations based on the user's profile.");
 
             prompt.AppendLine("\n=== USER PROFILE ===");
@@ -352,9 +334,7 @@ namespace MsunduziCitizenPortal.Controllers
             prompt.AppendLine("   • [Immediate action 2]");
             prompt.AppendLine("   • [Immediate action 3]");
             prompt.AppendLine("5. **Support Contacts**:");
-            prompt.AppendLine("   • Msunduzi Education Department: (033) 392 2000");
-            prompt.AppendLine("   • KZN Department of Education: 0800 202 933");
-            prompt.AppendLine("   • NSFAS Helpline: 08000 67327");
+            prompt.AppendLine("   • [Organisations to contact, e.g. NSFAS or a college's admissions office, by name and official website only. No phone numbers.]");
 
             prompt.AppendLine("\nMake recommendations practical, specific to Pietermaritzburg, and consider the user's age and educational background.");
             prompt.AppendLine("Use bullet points (•) for lists and **bold** for important terms.");
@@ -433,7 +413,7 @@ namespace MsunduziCitizenPortal.Controllers
                 else if (trimmed.StartsWith("Option 1:") || trimmed.StartsWith("Option 2:") || trimmed.StartsWith("Option 3:"))
                 {
                     if (inList) formatted.AppendLine("</ul>");
-                    formatted.AppendLine($"<h5 class='mt-3 mb-2'>{trimmed}</h5>");
+                    formatted.AppendLine($"<h5 class='mt-3 mb-2'>{FormatBoldText(trimmed)}</h5>");
                     inList = false;
                 }
                 // Handle bullet points
@@ -487,15 +467,8 @@ namespace MsunduziCitizenPortal.Controllers
             return formatted.ToString();
         }
 
-        private string FormatBoldText(string text)
-        {
-            // Handle **bold** text
-            return Regex.Replace(
-                text,
-                @"\*\*(.*?)\*\*",
-                "<strong>$1</strong>"
-            );
-        }
+        // Every line of AI text goes through here: phone numbers removed, HTML escaped, **bold** kept.
+        private string FormatBoldText(string text) => MsunduziCitizenPortal.Services.AiOutputSafety.ToSafeHtml(text);
 
         private static async Task<string> GenerateContentAsync(string prompt)
         {

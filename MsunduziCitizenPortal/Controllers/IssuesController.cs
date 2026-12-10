@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using MsunduziCitizenPortal.Filters;
 using MsunduziCitizenPortal.Models;
 using System;
 using System.Collections.Generic;
@@ -14,13 +15,14 @@ namespace MsunduziCitizenPortal.Controllers
     {
         private readonly MsunduziCitizenPortalContext _context;
         private readonly ILogger<IssuesController> _logger;
-        public IssuesController(MsunduziCitizenPortalContext context, ILogger<IssuesController> logger  )
+        public IssuesController(MsunduziCitizenPortalContext context, ILogger<IssuesController> logger)
         {
             _context = context;
             _logger = logger;
         }
 
         // GET: Issues
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Index()
         {
             var msunduziCitizenPortalContext = _context.Issues.Include(i => i.Category).Include(i => i.User);
@@ -28,6 +30,7 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: Issues/Details/5
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -56,7 +59,8 @@ namespace MsunduziCitizenPortal.Controllers
              ViewData["UserId"] = new SelectList(_context.Users, "UserId", "FirstName");
               return View();
           }*/
-        // GET: Issues/Create
+        // GET: Issues/Create  (residents must be signed in, so each report has a real reporter)
+        [RequireRole(Roles.Citizen, Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Create()
         {
             try
@@ -68,7 +72,7 @@ namespace MsunduziCitizenPortal.Controllers
             {
                 _logger.LogError($"Error in Create GET: {ex.Message}");
                 TempData["ErrorMessage"] = "Error loading the form. Please try again.";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction("Index", "Home");
             }
         }
 
@@ -78,11 +82,16 @@ namespace MsunduziCitizenPortal.Controllers
         // POST: Issues/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Citizen, Roles.Admin, Roles.Employer)]
         public async Task<IActionResult> Create(Issue issue)
         {
             try
             {
                 _logger.LogInformation("=== Starting Issue Creation ===");
+
+                // The reporter is always the signed-in user, never a value from the form
+                issue.UserId = HttpContext.Session.GetInt32("UserId")!.Value;
+                ModelState.Remove(nameof(Issue.UserId));
 
                 // Set default values
                 issue.Status = "Pending";
@@ -159,8 +168,8 @@ namespace MsunduziCitizenPortal.Controllers
                         _logger.LogInformation($"Issue created successfully with ID: {issue.IssueId}");
 
                         // Show success message
-                        TempData["SuccessMessage"] = "Issue reported successfully!";
-                        return RedirectToAction(nameof(Index));
+                        TempData["SuccessMessage"] = "Thank you! Your issue has been reported.";
+                        return RedirectToAction(nameof(Create));
                     }
                     catch (DbUpdateException dbEx)
                     {
@@ -207,22 +216,18 @@ namespace MsunduziCitizenPortal.Controllers
                     "CategoryName",
                     categoryId);
 
-                ViewData["UserId"] = new SelectList(
-                    await _context.Users.ToListAsync(),
-                    "UserId",
-                    "FirstName",
-                    userId);
+                // No user list here: the reporter is the signed-in user
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Error repopulating view data: {ex.Message}");
                 // Fallback to empty lists
                 ViewData["CategoryId"] = new SelectList(new List<IssueCategory>());
-                ViewData["UserId"] = new SelectList(new List<User>());
             }
         }
 
         // GET: Issues/Edit/5
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -245,6 +250,7 @@ namespace MsunduziCitizenPortal.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Edit(int id, [Bind("IssueId,UserId,CategoryId,Title,Description,Location,Status,ImageUrl,DateReported")] Issue issue)
         {
             if (id != issue.IssueId)
@@ -278,6 +284,7 @@ namespace MsunduziCitizenPortal.Controllers
         }
 
         // GET: Issues/Delete/5
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -300,6 +307,7 @@ namespace MsunduziCitizenPortal.Controllers
         // POST: Issues/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [RequireRole(Roles.Admin)]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var issue = await _context.Issues.FindAsync(id);
